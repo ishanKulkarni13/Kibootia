@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.kibootia.backend.access.AccessPermissions;
 import com.kibootia.backend.access.RoleAssignments;
 import com.kibootia.backend.access.RoleSummary;
+import com.kibootia.backend.access.UserAccounts;
 import com.kibootia.backend.access.domain.PermissionRegistry;
 import com.kibootia.backend.audit.AuditEntry;
 import com.kibootia.backend.audit.AuditLog;
@@ -27,8 +28,6 @@ import com.kibootia.backend.platform.authorization.Grant;
 import com.kibootia.backend.platform.authorization.Reach;
 import com.kibootia.backend.platform.authorization.NoAuthorization;
 import com.kibootia.backend.platform.authorization.RequiresPermission;
-import com.kibootia.backend.platform.directory.UserDirectory;
-import com.kibootia.backend.platform.directory.UserSummary;
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.errors.ApiFieldError;
 import com.kibootia.backend.platform.errors.ProblemCodes;
@@ -56,7 +55,7 @@ public class RoleAssignmentService implements RoleAssignments {
 
 	private final PermissionRegistry registry;
 
-	private final UserDirectory users;
+	private final UserAccounts users;
 
 	private final Authorization authorization;
 
@@ -66,7 +65,7 @@ public class RoleAssignmentService implements RoleAssignments {
 
 	private final RateLimiter rateLimiter;
 
-	RoleAssignmentService(RoleStore roles, BuiltInRoles builtIns, PermissionRegistry registry, UserDirectory users,
+	RoleAssignmentService(RoleStore roles, BuiltInRoles builtIns, PermissionRegistry registry, UserAccounts users,
 			Authorization authorization, Administrators administrators, AuditLog auditLog, RateLimiter rateLimiter) {
 		this.roles = roles;
 		this.builtIns = builtIns;
@@ -265,9 +264,7 @@ public class RoleAssignmentService implements RoleAssignments {
 			return;
 		}
 		List<UUID> others = holders.stream().filter((holder) -> !holder.equals(userId)).toList();
-		boolean anotherCanSignIn = !others.isEmpty()
-				&& this.users.find(others).values().stream().anyMatch(UserSummary::active);
-		if (!anotherCanSignIn) {
+		if (!this.users.anyCanSignIn(others)) {
 			throw ApiException.conflict(LAST_ADMINISTRATOR,
 					"This is the last administrator who can sign in. Make someone else an administrator first.");
 		}
@@ -293,8 +290,7 @@ public class RoleAssignmentService implements RoleAssignments {
 	// ---------------------------------------------------------------------------------------------------------------
 
 	private void requireExistingUser(UUID userId) {
-		UserSummary user = this.users.find(List.of(userId)).get(userId);
-		if (user == null || user.state() == UserSummary.State.DELETED) {
+		if (!this.users.exists(userId)) {
 			throw ApiException.notFound(USER_NOT_FOUND, "There is no user with that ID.");
 		}
 	}
