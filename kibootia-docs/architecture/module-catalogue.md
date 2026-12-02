@@ -51,6 +51,8 @@ The compile-time graph is acyclic. At run time some calls go back up, each throu
 | Show the actor's name in the audit viewer | `identity` → `audit` (`AuditLog`) ; `audit` → `identity` | `audit.ActorNames` |
 | Every `@RequiresPermission` | any module → `platform.authorization.Authorization` → `access` (`PolicyDecisionPoint`) | `platform.authorization` |
 
+Diagrams and a canvas per module, generated from the code, are written by `ModularityTest` to `backend/target/spring-modulith-docs` on every test run.
+
 ## What each module offers
 
 "Contract" is what sits in the module's top-level package; sub-packages are private.

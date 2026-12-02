@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
+import org.springframework.modulith.docs.Documenter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -35,6 +36,16 @@ class ModularityTest {
 	@Test
 	void moduleStructureIsValid() {
 		MODULES.verify();
+	}
+
+	/**
+	 * Writes the module diagrams and one canvas per module from the code, into {@code target/spring-modulith-docs}
+	 * (ADR 0060, item 5). Generated, so never committed; the module catalogue keeps what a generator cannot know.
+	 */
+	@Test
+	void writesTheModuleDocumentation() {
+		new Documenter(MODULES).writeDocumentation();
+		assertThat(java.nio.file.Path.of("target", "spring-modulith-docs", "components.puml")).exists();
 	}
 
 	/**
