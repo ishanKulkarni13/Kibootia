@@ -22,9 +22,11 @@ import java.util.Objects;
  * @param systemOnly whether only the system may do it: the purge that a job runs, for example. Such an action is declared
  * so that the code can check it like any other, but it is not offered in the role editor, no role can hold it, and not even
  * the administrator role does; the system is allowed everything (ADR 0067)
+ * @param keptByAdministrators whether a deny grant can never take it away from an administrator: the actions needed to
+ * repair who may do what, so that deny grants cannot lock every administrator out (ADR 0071)
  */
 public record Permission(String name, String description, String resourceType, Reach userRoleReach,
-		boolean allowedBeforeVerification, boolean sensitive, boolean systemOnly) {
+		boolean allowedBeforeVerification, boolean sensitive, boolean systemOnly, boolean keptByAdministrators) {
 
 	public Permission {
 		Objects.requireNonNull(name, "name");
@@ -40,13 +42,13 @@ public record Permission(String name, String description, String resourceType, R
 
 	/** An action decided without a record. Granted through roles until {@link #forEveryUser} says otherwise. */
 	public static Permission onCollection(String name, String description) {
-		return new Permission(name, description, null, null, false, false, false);
+		return new Permission(name, description, null, null, false, false, false, false);
 	}
 
 	/** An action on one record of the type. Granted through roles until {@link #forEveryUser} says otherwise. */
 	public static Permission onRecord(String name, String resourceType, String description) {
 		return new Permission(name, description, Objects.requireNonNull(resourceType, "resourceType"), null, false, false,
-				false);
+				false, false);
 	}
 
 	/** The built-in {@code user} role is offered the action for every record (or for the collection). */
@@ -57,13 +59,13 @@ public record Permission(String name, String description, String resourceType, R
 	/** The built-in {@code user} role is offered the action with this reach, for example {@link Reach#owner()}. */
 	public Permission forEveryUser(Reach reach) {
 		return new Permission(this.name, this.description, this.resourceType, Objects.requireNonNull(reach, "reach"),
-				this.allowedBeforeVerification, this.sensitive, this.systemOnly);
+				this.allowedBeforeVerification, this.sensitive, this.systemOnly, this.keptByAdministrators);
 	}
 
 	/** The same action, usable by a caller who has not verified their email address yet. */
 	public Permission beforeVerification() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach, true, this.sensitive,
-				this.systemOnly);
+				this.systemOnly, this.keptByAdministrators);
 	}
 
 	/**
@@ -72,7 +74,7 @@ public record Permission(String name, String description, String resourceType, R
 	 */
 	public Permission asSensitive() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
-				this.allowedBeforeVerification, true, this.systemOnly);
+				this.allowedBeforeVerification, true, this.systemOnly, this.keptByAdministrators);
 	}
 
 	/**
@@ -81,7 +83,16 @@ public record Permission(String name, String description, String resourceType, R
 	 */
 	public Permission forSystemOnly() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
-				this.allowedBeforeVerification, this.sensitive, true);
+				this.allowedBeforeVerification, this.sensitive, true, this.keptByAdministrators);
+	}
+
+	/**
+	 * The same action, never taken away from an administrator by a deny grant. For what is needed to repair who may do
+	 * what (roles, assignments, accounts): without it, a deny could lock every administrator out (ADR 0071).
+	 */
+	public Permission keepForAdministrators() {
+		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
+				this.allowedBeforeVerification, this.sensitive, this.systemOnly, true);
 	}
 
 	/** Whether a role can be given the action. False for an action only the system performs. */
