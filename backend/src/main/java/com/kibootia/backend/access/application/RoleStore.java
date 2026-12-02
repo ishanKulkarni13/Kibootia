@@ -56,8 +56,11 @@ public interface RoleStore {
 	 */
 	int convertLegacyPermissions(java.util.function.Function<String, Optional<Grant>> conversion);
 
-	/** Locks the role's row until the transaction ends, so concurrent changes to who holds it take turns. */
-	void lock(UUID roleId);
+	/**
+	 * Locks the role's row until the transaction ends, so concurrent changes to the role and to who holds it take
+	 * turns. False when there is no such role, or it was deleted meanwhile.
+	 */
+	boolean lock(UUID roleId);
 
 	Set<UUID> roleIdsOf(UUID userId);
 

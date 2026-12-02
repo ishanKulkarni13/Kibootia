@@ -116,6 +116,7 @@ public class RoleAssignmentService implements RoleAssignments {
 			this.administrators.requireCallerIsAdministrator(
 					"Only an administrator can change an administrator's roles or make someone an administrator");
 		}
+		lockRolesToGive(added);
 		Map<UUID, Role> removedRoles = rolesById(removed);
 		requireHolds(added.stream().map(wanted::get).toList());
 		// Taking a role away is checked like giving it: it changes what someone may do, and a role with a deny gives access
@@ -228,6 +229,7 @@ public class RoleAssignmentService implements RoleAssignments {
 		if (wanted.containsKey(admin.id())) {
 			this.administrators.requireCallerIsAdministrator("Only an administrator can give the administrator role");
 		}
+		lockRolesToGive(wanted.keySet());
 		requireHolds(wanted.values());
 		Set<UUID> current = this.roles.roleIdsOf(userId);
 		UUID actor = this.authorization.currentUserId();
@@ -310,6 +312,19 @@ public class RoleAssignmentService implements RoleAssignments {
 			}
 			Grantable.requireHeld(this.authorization,
 					role.grants().stream().filter(this.registry::isValid).toList());
+		}
+	}
+
+	/**
+	 * Locks each role that is about to be given, so that it cannot be deleted before the assignment is committed (and
+	 * a delete under way is seen). In the order of the IDs, so two callers cannot wait for each other.
+	 */
+	private void lockRolesToGive(Collection<UUID> roleIds) {
+		for (UUID roleId : new TreeSet<>(roleIds)) {
+			if (!this.roles.lock(roleId)) {
+				throw ApiException.invalid(ProblemCodes.VALIDATION_FAILED, "The request contains invalid fields.",
+						List.of(new ApiFieldError("roleIds", "unknown_role", "There is no role " + roleId)));
+			}
 		}
 	}
 
