@@ -28,6 +28,8 @@ First release in preparation (milestone 6). What is in `main` so far:
 
 ### Upgrade
 
+- A role that gave user management or role assignment to people who are not administrators no longer lets them act
+  on administrators.
 - `SESSION_SECRET` may now list several keys separated by commas, newest first. A single key works as before. In production
   `PUBLIC_BASE_URL`, `KEYCLOAK_ISSUER` and `API_BASE_URL` must be set: nothing falls back to localhost.
 - Over https the session and login cookies are named `__Host-kibootia_session` and `__Host-kibootia_login`, so everyone signs
@@ -42,6 +44,10 @@ First release in preparation (milestone 6). What is in `main` so far:
 
 ### Security
 
+- Only an administrator can change an administrator's roles, or disable, enable, delete, restore or erase an
+  administrator. Taking a role or a grant away is now checked like giving it, and imposing or lifting a deny needs
+  the action for every record. A deny grant can no longer take role and account administration away from an
+  administrator ([ADR 0071](kibootia-docs/decisions/0071-protecting-administrators.md)).
 - Role assignment requires holding the permissions of the role given (milestone 5.1, closes finding S1).
 - The Trivy action in CI was pinned to a commit that is not part of the upstream repository; it is replaced by the signed
   upstream release (ADR 0061).

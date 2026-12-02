@@ -23,7 +23,7 @@ Milestone 8 or later.
 ## Steps
 
 1. Set `kibootia.access.deny-grants-enabled=true` (environment `KIBOOTIA_ACCESS_DENY_GRANTS_ENABLED=true`) and restart the backend. `GET /api/v1/permissions` then answers `"denyGrantsEnabled": true`.
-2. Create or edit a role through the API with a grant whose `effect` is `DENY`, for example `{"action":"notes.notes.delete","reach":"all","effect":"DENY"}`. In the role editor, with the switch on, each permission you hold has a Deny tick (a deny always reaches every record, and you can deny only what you hold yourself); with the switch off the editor shows a role's existing denies, keeps them on save and cannot change them.
+2. Create or edit a role through the API with a grant whose `effect` is `DENY`, for example `{"action":"notes.notes.delete","reach":"all","effect":"DENY"}`. In the role editor, with the switch on, each permission you hold for every record has a Deny tick (a deny always reaches every record); with the switch off the editor shows a role's existing denies, keeps them on save and cannot change them.
 3. Assign the role. From the next request on, the action is refused to its holders, with reason `authorization.denied_by_grant`.
 
 ## Configuration and secrets
@@ -33,7 +33,8 @@ Milestone 8 or later.
 ## Security
 
 - A deny always reaches every record; a deny of "only my own" is refused, because a list cannot yet exclude records.
-- Editing a role to add a deny requires holding the action; it cannot give anyone access.
+- Adding, assigning or lifting a deny requires holding the action for every record; an administrator may always lift one ([ADR 0071](../decisions/0071-protecting-administrators.md)).
+- Only an administrator can put a deny on an administrator, and a deny of role or account administration is ignored for an administrator, so deny grants cannot lock the administrators out.
 - Switching the setting off again stops new deny grants from being added but keeps applying the existing ones, so it never widens access. Remove them from the roles first if that is the intent.
 
 ## Removal
