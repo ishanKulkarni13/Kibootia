@@ -48,6 +48,8 @@ First release in preparation (milestone 6). What is in `main` so far:
   administrator. Taking a role or a grant away is now checked like giving it, and imposing or lifting a deny needs
   the action for every record. A deny grant can no longer take role and account administration away from an
   administrator ([ADR 0071](kibootia-docs/decisions/0071-protecting-administrators.md)).
+- OPA now runs with `--watch`: before, an edit of the policy files did nothing until OPA was restarted. On Docker
+  Desktop for Windows or macOS a restart is still needed.
 - Role assignment requires holding the permissions of the role given (milestone 5.1, closes finding S1).
 - The Trivy action in CI was pinned to a commit that is not part of the upstream repository; it is replaced by the signed
   upstream release (ADR 0061).
