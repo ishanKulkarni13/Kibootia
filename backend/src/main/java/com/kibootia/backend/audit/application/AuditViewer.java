@@ -10,15 +10,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.kibootia.backend.audit.ActorNames;
 import com.kibootia.backend.audit.AuditPermissions;
 import com.kibootia.backend.audit.application.AuditRecord.Person;
 import com.kibootia.backend.platform.authorization.RequiresPermission;
-import com.kibootia.backend.platform.directory.UserDirectory;
-import com.kibootia.backend.platform.directory.UserSummary;
 
 /**
  * Shows the audit log to an administrator (ADR 0046). An entry holds only user IDs, so names are looked up here, when
- * the entry is shown, through the {@code platform} user directory: a user's current name appears, and a user who was
+ * the entry is shown, through the {@link ActorNames} port: a user's current name appears, and a user who was
  * erased shows as erased, which pseudonymises the log without rewriting it.
  */
 @Service
@@ -31,9 +30,9 @@ public class AuditViewer {
 
 	private final AuditEntryStore entries;
 
-	private final UserDirectory users;
+	private final ActorNames users;
 
-	AuditViewer(AuditEntryStore entries, UserDirectory users) {
+	AuditViewer(AuditEntryStore entries, ActorNames users) {
 		this.entries = entries;
 		this.users = users;
 	}
@@ -50,7 +49,7 @@ public class AuditViewer {
 			}
 		}
 		people.remove(SYSTEM_ACTOR);
-		Map<UUID, UserSummary> known = this.users.find(people);
+		Map<UUID, String> known = this.users.displayNames(people);
 		return page.map((entry) -> new AuditRecord(entry.id(), entry.occurredAt(), person(entry.actorId(), known),
 				entry.action(), entry.targetType(), entry.targetId(),
 				isUserTarget(entry) ? person(entry.targetId(), known) : null, entry.changes(), entry.outcome(),
@@ -61,12 +60,12 @@ public class AuditViewer {
 		return USER_TARGET.equals(entry.targetType()) && entry.targetId() != null;
 	}
 
-	private static Person person(UUID id, Map<UUID, UserSummary> known) {
+	private static Person person(UUID id, Map<UUID, String> known) {
 		if (SYSTEM_ACTOR.equals(id)) {
 			return new Person(id, null, Person.Kind.SYSTEM);
 		}
-		UserSummary user = known.get(id);
-		return (user != null) ? new Person(id, user.displayName(), Person.Kind.USER)
+		String name = known.get(id);
+		return (name != null) ? new Person(id, name, Person.Kind.USER)
 				: new Person(id, null, Person.Kind.ERASED);
 	}
 
