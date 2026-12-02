@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-02
 
 > **Implementation:** verified (`OpaGuardrailIT` against a real OPA 1.22.2, `OpaUnreachableIT`, `PolicyConfigurationTest`, and the policy's own `opa test`; CI run 45385703846, 2026-11-24).
 
@@ -26,7 +26,11 @@ Branch `m-policy` or later; Open Policy Agent 1.22.2 (the version in `compose.ya
 2. Set `KIBOOTIA_POLICY_OPA_ENABLED=true` and list the guarded actions, for example `KIBOOTIA_POLICY_OPA_ACTIONS=identity.users.erase,*.purge`. Running the backend on the host, also set `KIBOOTIA_POLICY_OPA_URL=http://localhost:8181`; in the `apps` profile it is set to `http://opa:8181`.
 3. Restart the backend. Startup fails, naming the setting, if the address or the action list is missing.
 4. Write the policy in `infra/opa/guardrails.rego`: rules that add reasons to the set `deny`. The shipped rules refuse the actions in `data.guardrails_config.frozen_actions` and every guarded action of the principals in `blocked_principals` (`infra/opa/data.json`). Run `opa test infra/opa` (the CI job `policy` does).
-5. Change data while OPA runs, for example `curl -X PUT localhost:8181/v1/data/guardrails_config/frozen_actions -d '["identity.users.erase"]'`. The next request sees it.
+5. Change data while OPA runs. Keep it in one of two places, not both:
+   - **In the files** (`infra/opa/data.json`): OPA runs with `--watch` and reloads a changed file, so the next request sees it. This works when the files are on a Linux filesystem, such as a server. Docker Desktop on Windows and macOS does not pass file changes into the container, so there run `docker compose restart opa` after an edit.
+   - **Through OPA's API**, for example `curl -X PUT localhost:8181/v1/data/guardrails_config/frozen_actions -d '["identity.users.erase"]'`. The next request sees it. This data lives in OPA's memory and is lost when OPA restarts.
+
+   After a change that must hold, ask OPA what it answers rather than assume: `curl localhost:8181/v1/data/guardrails_config`.
 
 ## Configuration and secrets
 
