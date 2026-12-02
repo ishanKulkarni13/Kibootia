@@ -10,8 +10,9 @@ import com.kibootia.backend.platform.authorization.PermissionProvider;
 
 /**
  * The permissions of the files module (ADR 0044). Uploading and viewing a file are decided by the module that owns it,
- * such as {@code identity} for an avatar, so the only permissions here are the two the jobs act with. No user holds them
- * except through the administrator role; the jobs run as the system, which holds every permission.
+ * such as {@code identity} for an avatar, so the only permissions here are the two the jobs act with. No user can hold
+ * them, not even an administrator: they are actions only the system performs (ADR 0067), and the jobs run as the
+ * system.
  */
 @Component
 @ConditionalOnFilesEnabled
