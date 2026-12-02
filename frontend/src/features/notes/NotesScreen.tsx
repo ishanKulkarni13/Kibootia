@@ -13,8 +13,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Can, usePermissions } from "@/features/identity/permissions";
+import { Can, usePermissions } from "@/lib/permissions";
 import { useNotes, useRestoreNote } from "@/features/notes/api";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 type View = "mine" | "everyone" | "deleted";
 
@@ -41,8 +42,8 @@ export function NotesScreen() {
   const restore = useRestoreNote();
 
   const views: { value: View; label: string }[] = [{ value: "mine", label: "My notes" }];
-  if (reachesAll("notes.notes.view")) views.push({ value: "everyone", label: "Everyone's notes" });
-  if (has("notes.notes.restore")) views.push({ value: "deleted", label: "Deleted notes" });
+  if (reachesAll(PERMISSION.NOTES_NOTES_VIEW)) views.push({ value: "everyone", label: "Everyone's notes" });
+  if (has(PERMISSION.NOTES_NOTES_RESTORE)) views.push({ value: "deleted", label: "Deleted notes" });
 
   const notes = useNotes({
     page,
@@ -70,7 +71,7 @@ export function NotesScreen() {
         <h1 id="notes-heading" className="text-2xl font-semibold tracking-tight">
           Notes
         </h1>
-        <Can permission="notes.notes.create">
+        <Can permission={PERMISSION.NOTES_NOTES_CREATE}>
           <Button asChild>
             <Link href="/notes/new">New note</Link>
           </Button>

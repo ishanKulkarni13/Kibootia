@@ -38,8 +38,9 @@ import {
   useRole,
   useUpdateRole,
 } from "@/features/access/api";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
 import { applyProblem } from "@/lib/forms";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** The form's own checks are for usability; the server's validation is authoritative and is shown too. */
 const schema = z.object({
@@ -97,7 +98,7 @@ function RoleForm({ role, catalogue: { permissions: catalogue, denyGrantsEnabled
   const [failure, setFailure] = useState<string | null>(null);
 
   const isAdminRole = role?.builtIn === "ADMIN";
-  const readOnly = !has("access.roles.manage") || isAdminRole;
+  const readOnly = !has(PERMISSION.ACCESS_ROLES_MANAGE) || isAdminRole;
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -202,7 +203,7 @@ function RoleForm({ role, catalogue: { permissions: catalogue, denyGrantsEnabled
           <CardDescription>
             You can only give a role permissions you hold yourself, and only as far as yours reach.{" "}
             {denyGrantsEnabled && "A permission you deny is taken away from everyone who holds this role, whatever their other roles give. "}
-            {!has("access.roles.manage") && "You can look at this role but not change it."}
+            {!has(PERMISSION.ACCESS_ROLES_MANAGE) && "You can look at this role but not change it."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -317,7 +318,7 @@ function RoleForm({ role, catalogue: { permissions: catalogue, denyGrantsEnabled
           <Button type="submit" disabled={mutation.isPending}>
             {mutation.isPending ? "Saving…" : role ? "Save role" : "Create role"}
           </Button>
-          {role && !role.builtIn && has("access.roles.manage") && (
+          {role && !role.builtIn && has(PERMISSION.ACCESS_ROLES_MANAGE) && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button type="button" variant="destructive" disabled={remove.isPending}>

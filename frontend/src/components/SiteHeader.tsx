@@ -4,13 +4,14 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { UserAvatar } from "@/features/identity/UserAvatar";
 import type { Me } from "@/lib/api/client";
 import { moduleLinks } from "@/modules";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** The sections of the administration area and the permission that shows each one. */
 export const ADMIN_SECTIONS = [
-  { href: "/admin/users", label: "Users", permission: "identity.profiles.view" },
-  { href: "/admin/roles", label: "Roles", permission: "access.roles.view" },
-  { href: "/admin/audit", label: "Audit log", permission: "audit.entries.view" },
-  { href: "/admin/failed-events", label: "Failed events", permission: "audit.failed-events.view" },
+  { href: "/admin/users", label: "Users", permission: PERMISSION.IDENTITY_PROFILES_VIEW },
+  { href: "/admin/roles", label: "Roles", permission: PERMISSION.ACCESS_ROLES_VIEW },
+  { href: "/admin/audit", label: "Audit log", permission: PERMISSION.AUDIT_ENTRIES_VIEW },
+  { href: "/admin/failed-events", label: "Failed events", permission: PERMISSION.AUDIT_FAILED_EVENTS_VIEW },
 ] as const;
 
 const linkClass =

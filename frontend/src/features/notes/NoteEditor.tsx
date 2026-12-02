@@ -26,10 +26,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
 import { useCreateNote, useDeleteNote, useNote, useUpdateNote, type Note } from "@/features/notes/api";
 import { NoteAttachment } from "@/features/notes/NoteAttachment";
 import { applyProblem } from "@/lib/forms";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** The form's own checks are for usability; the server's validation is authoritative and is shown too. */
 const schema = z.object({
@@ -79,8 +80,8 @@ function NoteForm({ note }: { note?: Note }) {
   // Whose note it is decides what counts: any grant covers your own note, someone else's needs a grant reaching every note
   // (ADR 0054). This only decides what is shown; the API enforces it.
   const own = !note || note.ownerId === me.id;
-  const canChange = note ? (own ? has("notes.notes.update") : reachesAll("notes.notes.update")) : has("notes.notes.create");
-  const canDelete = note ? (own ? has("notes.notes.delete") : reachesAll("notes.notes.delete")) : false;
+  const canChange = note ? (own ? has(PERMISSION.NOTES_NOTES_UPDATE) : reachesAll(PERMISSION.NOTES_NOTES_UPDATE)) : has(PERMISSION.NOTES_NOTES_CREATE);
+  const canDelete = note ? (own ? has(PERMISSION.NOTES_NOTES_DELETE) : reachesAll(PERMISSION.NOTES_NOTES_DELETE)) : false;
 
   const form = useForm<Values, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),

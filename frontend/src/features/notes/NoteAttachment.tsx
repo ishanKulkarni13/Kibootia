@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
 import { attachmentUrl, useRemoveAttachment, useUploadAttachment, type Note } from "@/features/notes/api";
 import { IMAGE_TYPES, checkImageFile } from "@/lib/images";
 

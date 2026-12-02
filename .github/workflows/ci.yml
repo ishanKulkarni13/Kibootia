@@ -46,11 +46,11 @@ jobs:
         run: ./mvnw -B verify
       # OpenApiContractIT rewrites backend/openapi.json from the controllers. A change here means the committed file is
       # stale: run `./mvnw verify` in backend/ and commit it (ADR 0043).
-      - name: Check the OpenAPI description is up to date
+      - name: Check the OpenAPI description and the permission list are up to date
         run: |
-          if [ -n "$(git status --porcelain -- backend/openapi.json)" ]; then
-            git --no-pager diff -- backend/openapi.json
-            echo "::error file=backend/openapi.json::The committed OpenAPI description is out of date. Run ./mvnw verify in backend/ and commit the result."
+          if [ -n "$(git status --porcelain -- backend/openapi.json backend/permissions.json)" ]; then
+            git --no-pager diff -- backend/openapi.json backend/permissions.json
+            echo "::error::A committed description is out of date (openapi.json or permissions.json). Run ./mvnw verify in backend/ and commit the result."
             exit 1
           fi
       - name: Summarise the coverage
@@ -92,9 +92,9 @@ jobs:
       - name: Check the generated API client is up to date
         run: |
           pnpm --filter kibootia-frontend api:generate
-          if [ -n "$(git status --porcelain -- frontend/src/lib/api/schema.gen.ts)" ]; then
-            git --no-pager diff -- frontend/src/lib/api/schema.gen.ts
-            echo "::error file=frontend/src/lib/api/schema.gen.ts::The generated API client is out of date. Run pnpm --filter kibootia-frontend api:generate and commit the result."
+          if [ -n "$(git status --porcelain -- frontend/src/lib/api/schema.gen.ts frontend/src/lib/permissions.gen.ts)" ]; then
+            git --no-pager diff -- frontend/src/lib/api/schema.gen.ts frontend/src/lib/permissions.gen.ts
+            echo "::error::The generated API client or permission constants are out of date. Run pnpm --filter kibootia-frontend api:generate and commit the result."
             exit 1
           fi
       - name: Lint

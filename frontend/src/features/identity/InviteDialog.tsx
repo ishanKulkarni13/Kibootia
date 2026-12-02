@@ -22,8 +22,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRoles } from "@/features/access/api";
 import { useInviteUser } from "@/features/identity/api";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
 import { applyProblem } from "@/lib/forms";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** The form's own checks are for usability; the server's validation is authoritative and is shown too. */
 const schema = z.object({
@@ -39,7 +40,7 @@ type Values = z.input<typeof schema>;
  */
 export function InviteDialog() {
   const { has } = usePermissions();
-  const canChooseRoles = has("access.roles.view") && has("access.roles.assign");
+  const canChooseRoles = has(PERMISSION.ACCESS_ROLES_VIEW) && has(PERMISSION.ACCESS_ROLES_ASSIGN);
   const roles = useRoles(canChooseRoles);
   const invite = useInviteUser();
   const [open, setOpen] = useState(false);

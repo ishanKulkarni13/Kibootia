@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ADMIN_SECTIONS } from "@/components/SiteHeader";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 /**

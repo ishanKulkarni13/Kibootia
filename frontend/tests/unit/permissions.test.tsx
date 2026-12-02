@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Can, PermissionsProvider, usePermissions } from "@/features/identity/permissions";
+import { Can, PermissionsProvider, usePermissions } from "@/lib/permissions";
 
 import { meWith } from "./ui";
 

@@ -1,3 +1,5 @@
+import { PERMISSION } from "@/lib/permissions.gen"; // module:notes
+
 /**
  * The feature modules that have screens of their own, and the one place the shared shell learns about them: the main
  * navigation reads `nav`, the sign-in middleware reads `protectedPrefixes`. A module that is removed (ADR 0024, and
@@ -22,7 +24,7 @@ export const FEATURE_MODULES: readonly FeatureModule[] = [
   // module:notes:start
   {
     id: "notes",
-    nav: { href: "/notes", label: "Notes", permission: "notes.notes.view" },
+    nav: { href: "/notes", label: "Notes", permission: PERMISSION.NOTES_NOTES_VIEW },
     protectedPrefixes: ["/notes"],
   },
   // module:notes:end

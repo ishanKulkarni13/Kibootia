@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AdminFrame } from "@/features/identity/AdminFrame";
-import { PermissionsProvider } from "@/features/identity/permissions";
+import { PermissionsProvider } from "@/lib/permissions";
 
 import { meWith } from "./ui";
 

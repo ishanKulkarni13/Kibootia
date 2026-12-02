@@ -9,10 +9,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserRolesEditor } from "@/features/access/UserRolesEditor";
 import { type UserAction, useUser, useUserAction } from "@/features/identity/api";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
 import { UserActions } from "@/features/identity/UserActions";
 import { UserAvatar } from "@/features/identity/UserAvatar";
 import { StateBadge } from "@/features/identity/UsersScreen";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 const DONE: Record<UserAction, string> = {
   disable: "User disabled",
@@ -97,7 +98,7 @@ export function UserDetailScreen({ id }: { id: string }) {
             </CardContent>
           </Card>
 
-          {has("access.roles.view") && user.data.state !== "DELETED" && (
+          {has(PERMISSION.ACCESS_ROLES_VIEW) && user.data.state !== "DELETED" && (
             <Card>
               <CardHeader>
                 <CardTitle>Roles</CardTitle>

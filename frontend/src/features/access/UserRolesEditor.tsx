@@ -9,7 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type Role, useReplaceUserRoles, useRoles, useUserRoles } from "@/features/access/api";
-import { usePermissions } from "@/features/identity/permissions";
+import { usePermissions } from "@/lib/permissions";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /**
  * The roles one user holds, as a checklist of every role. Someone who may assign roles can change it; anyone else who may
@@ -28,7 +29,7 @@ export function UserRolesEditor({ userId }: { userId: string }) {
   // Keyed by what the server holds, so the checklist starts again from it after a save or another admin's change.
   const heldIds = held.data.map((role) => role.id);
   return (
-    <Checklist key={heldIds.join(",")} userId={userId} roles={roles.data.items} initial={heldIds} editable={has("access.roles.assign")} />
+    <Checklist key={heldIds.join(",")} userId={userId} roles={roles.data.items} initial={heldIds} editable={has(PERMISSION.ACCESS_ROLES_ASSIGN)} />
   );
 }
 
