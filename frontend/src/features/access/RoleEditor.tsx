@@ -269,8 +269,9 @@ function RoleForm({ role, catalogue: { permissions: catalogue, denyGrantsEnabled
                                       id={`deny-${permission.name}`}
                                       aria-label={`Deny: ${permission.description}`}
                                       checked={denied}
-                                      // Only what the editor holds can be denied; a deny already there can be taken away.
-                                      disabled={readOnly || (!denied && !has(permission.name))}
+                                      // A deny reaches every record, so only someone who holds the action for every record can add one
+                                      // (ADR 0071). A deny already there can be unticked; the server checks who may lift it.
+                                      disabled={readOnly || (!denied && !heldReaches(permission.name).includes("all"))}
                                       onCheckedChange={(checked) =>
                                         denies.onChange(
                                           checked ? [...denies.value, permission.name] : denies.value.filter((action) => action !== permission.name),
