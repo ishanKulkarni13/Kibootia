@@ -240,7 +240,7 @@ describe("deny grants in the role editor (ADR 0065)", () => {
 
   it("denies a permission for every record when the tick is set and the role is saved", async () => {
     const stub = api(role(), undefined, true);
-    renderScreen(<RoleEditor roleId="r-1" />, manager());
+    renderScreen(<RoleEditor roleId="r-1" />, meWith(["access.roles.view", "access.roles.manage", "widgets.widgets.view"]));
     await screen.findByRole("heading", { name: "Reviewers" });
 
     await userEvent.click(screen.getByRole("checkbox", { name: "Deny: View widgets" }));
@@ -274,6 +274,8 @@ describe("deny grants in the role editor (ADR 0065)", () => {
 
     expect(screen.getByRole("checkbox", { name: "Deny: Invite users by email" })).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Deny: View roles" })).toBeEnabled();
+    // Held for their own records only: a deny would reach everyone's, so it is not offered (ADR 0071).
+    expect(screen.getByRole("checkbox", { name: "Deny: View widgets" })).toBeDisabled();
   });
 
   it("lets someone who may only view roles see what is denied, but not change it", async () => {
