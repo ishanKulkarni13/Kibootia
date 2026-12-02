@@ -43,12 +43,12 @@ flowchart LR
 
 ### Runtime cycles that this graph does not show
 
-The compile-time graph is acyclic. At run time three calls go back up through ports that `platform` hosts, which is how the cycle was avoided on paper ([assessment](architecture-assessment.md#modularity-cohesion-and-coupling), finding C-1):
+The compile-time graph is acyclic. At run time some calls go back up, each through a port declared by the module that makes the call ([ADR 0057](../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md)); `Authorization` is the one port `platform` hosts, because every module uses it:
 
-| Call | Path | Hosted in |
+| Call | Path | Port declared in |
 |---|---|---|
-| Is anyone else still an active administrator? | `identity` → `access` (`RoleAssignments`) → `identity` (`UserDirectory`) | `platform.directory` |
-| Show the actor's name in the audit viewer | `identity` → `audit` (`AuditLog`) ; `audit` → `identity` (`UserDirectory`) | `platform.directory` |
+| Is anyone else still an active administrator? | `identity` → `access` (`RoleAssignments`) → `identity` | `access.UserAccounts` |
+| Show the actor's name in the audit viewer | `identity` → `audit` (`AuditLog`) ; `audit` → `identity` | `audit.ActorNames` |
 | Every `@RequiresPermission` | any module → `platform.authorization.Authorization` → `access` (`PolicyDecisionPoint`) | `platform.authorization` |
 
 ## What each module offers
@@ -57,18 +57,18 @@ The compile-time graph is acyclic. At run time three calls go back up through po
 
 ### platform
 
-A technical kernel with 12 named interfaces: `authorization`, `directory`, `errors`, `events`, `files`, `jobs`, `observability`, `persistence`, `ratelimit`, `security`, `tenancy`, `web`.
+A technical kernel with 12 named interfaces: `authorization`, `config`, `errors`, `events`, `files`, `jobs`, `observability`, `persistence`, `ratelimit`, `security`, `tenancy`, `web`.
 
 - **Owns:** `event_publication` (Spring Modulith's outbox), `shedlock`, `processed_event`.
 - **Offers:** the decision-point port and the `Authorization` facade; durable events and idempotent listeners; locked jobs and retention purge; persistence base classes (UUIDv7, tenant, audit columns, soft delete); the rate limiter; Problem Details and paging.
-- **Holds things that belong to a feature:** `directory.UserDirectory` (identity's lifecycle), `files.FileCategory` (image rules), `ratelimit.RateLimitCategory` (feature buckets). See finding C-2 in the assessment.
+- **The shared storage SPI:** `files.StoredFiles` and `files.FileCategory` (image categories only so far). Feature rate limits and required settings are declared by the modules that own them (ADR 0057).
 
 ### identity
 
 - **Purpose:** profiles, `/me`, user administration through Keycloak, avatars, the request gate.
-- **Contract:** `IdentityPermissions`, the event `UserErased`.
+- **Contract:** `IdentityPermissions`, `IdentityRateLimits`, the event `UserErased`.
 - **Owns:** `user_profile` (with `avatar_file_id`).
-- **Provides:** `RequestGate` (as `ProfileGate`) and `UserDirectory` to `platform`.
+- **Provides:** `RequestGate` (as `ProfileGate`) to `platform`; `access.UserAccounts` and `audit.ActorNames`.
 - **Needs:** `access.RoleAssignments`, `audit.AuditLog`, `platform.files.StoredFiles` (optional), the Keycloak Admin API through its own port `IdentityProviderAdmin`.
 - **Publishes:** `UserErased` (public); `UserInvited`, `UserAccountChanged`, `VerificationEmailRequested` (internal, handled by `UserEvents`).
 - **Listens to:** its own events, to reach Keycloak.
@@ -76,18 +76,18 @@ A technical kernel with 12 named interfaces: `authorization`, `directory`, `erro
 ### access
 
 - **Purpose:** permissions, roles, assignments, the decision point.
-- **Contract:** `AccessPermissions`, `RoleAssignments`, `RoleSummary`.
+- **Contract:** `AccessPermissions`, `AccessRateLimits`, `RoleAssignments`, `RoleSummary`, and the port `UserAccounts` it needs implemented.
 - **Owns:** `role`, `role_permission`, `role_assignment`, `role_permission_seed`.
 - **Provides:** `PolicyDecisionPoint` (as `DefaultDecisionPoint`).
-- **Needs:** `audit.AuditLog`; `platform.directory.UserDirectory` (implemented by identity).
+- **Needs:** `audit.AuditLog`; its port `UserAccounts` (implemented by identity).
 - **Publishes / listens to:** nothing. Identity calls `removeAll` when a user is erased.
 
 ### audit
 
 - **Purpose:** append-only audit log and its viewer; the failed-event administration.
-- **Contract:** `AuditLog`, `AuditEntry`, `AuditPermissions`.
+- **Contract:** `AuditLog`, `AuditEntry`, `AuditPermissions`, and the port `ActorNames` it needs implemented.
 - **Owns:** `audit_entry`.
-- **Needs:** `platform.directory.UserDirectory` (for names), `platform.events.FailedEventAdministration`.
+- **Needs:** its port `ActorNames` (for names), `platform.events.FailedEventAdministration`.
 - **Publishes / listens to:** nothing.
 
 ### files (removable)

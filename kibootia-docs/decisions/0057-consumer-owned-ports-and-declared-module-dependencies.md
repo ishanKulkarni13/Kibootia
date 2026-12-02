@@ -2,11 +2,11 @@
 
 - **Type:** adr
 - **Module:** platform
-- **Status:** draft
+- **Status:** accepted
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-24
+- **Last updated:** 2026-12-02
 
-> **Implementation:** planned, in part observed. Declaring `allowedDependencies` for every module is done on branch `m-5-1` (`ModularityTest` passes locally, 2026-11-24; CI run 45354022559). The ports below are not built.
+> **Implementation:** not applicable (a decision record). What exists, and the CI run that verified it, is in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Context
 
@@ -49,7 +49,11 @@ A technical kernel should not change when a feature does. Until now, only `platf
 
 ## Status
 
-draft. Awaiting the owner. Item 1 is applied on branch `m-5-1` because it changes no behaviour; revert it if this ADR is rejected.
+accepted on the owner's delegation of 2026-12-02. Item 1 was applied on branch `m-5-1`. Built with one change:
+
+- **Item 3, the last-administrator rule, stays in `access`.** Since this ADR was written, [ADR 0071](0071-protecting-administrators.md) put more administrator rules into `access`, and taking the administrator role away happens there, so `access` needs the answer "can any of these users sign in?" whatever else moves. It asks through its own port, `access.UserAccounts`, which `identity` implements (item 2). The run-time call back into `identity` remains, now declared by the module that makes it; moving the rule would have added a second path for the same check.
+- The audit viewer's port is `audit.ActorNames`.
+- Rate limits are declared through `RateLimitProvider`, and required settings through `RequiredSettings` (listed in `META-INF/spring.factories`, because they are checked before any bean exists).
 
 ## Related
 
