@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-10-28
+- **Last updated:** 2026-11-30
 
 > **Implementation:** not applicable (process rules).
 
@@ -33,6 +33,7 @@ The rules describe the tree as it exists. They are written to be forked: a downs
 | [decisions/](../decisions/README.md) | ADRs, the [central index](../decisions/INDEX.md), [open questions](../decisions/open-questions.md) | Descriptions of current behavior |
 | [technology/](../technology/README.md) | The technology catalogue: tier, selection and rationale link per technology, including technologies considered and not selected | Whether a technology is planned, observed or verified (that is [implementation status](../product/roadmap/implementation-status.md)) |
 | [recipes/](../recipes/README.md) | Task-oriented guides for removing or switching off what ships by default and for optional integrations, one per document, of type `recipe` | Behavior that ships by default |
+| [audits/](../audits/README.md) | Dated audits: what was true on one branch at one commit, and what was found. Folder names carry date and branch, and are not listed in an index ([ADR 0070](../decisions/0070-dated-audit-folders.md)) | The current state of the project, or decisions |
 | `temp/` | Source or scratch material the permanent docs were derived from. Non-authoritative and not kept in step with changes | Anything other documents rely on |
 
 Rules for areas:
@@ -64,7 +65,7 @@ Every document starts with:
 ```markdown
 # Title
 
-- **Type:** spec | rules | reference | adr | guide | api | recipe
+- **Type:** spec | rules | reference | adr | guide | api | recipe | audit
 - **Module:** platform
 - **Status:** draft | review | accepted | deprecated | archived
 - **Owner:** github-login
