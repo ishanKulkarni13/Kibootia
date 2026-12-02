@@ -28,6 +28,8 @@ First release in preparation (milestone 6). What is in `main` so far:
 
 ### Upgrade
 
+- `Authorization.require`, `can` and `decide` without a record throw for an action on a record. Pass the record, or use
+  `requireFilter`, `requireForSomeRecords` or `canForSomeRecords`. A `PolicyDecisionPoint` must implement `isOnRecord`.
 - A role that gave user management or role assignment to people who are not administrators no longer lets them act
   on administrators.
 - `SESSION_SECRET` may now list several keys separated by commas, newest first. A single key works as before. In production
@@ -44,6 +46,9 @@ First release in preparation (milestone 6). What is in `main` so far:
 
 ### Security
 
+- Asking whether someone may do an action on a record, without naming the record, is now a programming error instead of
+  a yes for anyone who may do it to some record.
+- A role can no longer be deleted while it is being assigned.
 - Only an administrator can change an administrator's roles, or disable, enable, delete, restore or erase an
   administrator. Taking a role or a grant away is now checked like giving it, and imposing or lifting a deny needs
   the action for every record. A deny grant can no longer take role and account administration away from an

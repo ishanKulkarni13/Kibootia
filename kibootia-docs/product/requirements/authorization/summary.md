@@ -16,7 +16,7 @@ Kibootia gives applications one authorization foundation: applications declare t
 
 ## Status at a glance
 
-40 Approved, 9 Proposed, 1 Open, 1 Deferred. The meaning of each status is in the [README](README.md#requirement-status). Of the 51, 4 are fully met by today's code, 21 partly and 25 not at all ([traceability](traceability.md)).
+40 Approved, 9 Proposed, 1 Open, 1 Deferred. The meaning of each status is in the [README](README.md#requirement-status). Of the 51, 5 are fully met by today's code, 21 partly, 24 not at all and 1 is for the future ([traceability](traceability.md)).
 
 ## Every requirement
 
@@ -82,13 +82,13 @@ Taken on 2026-11-11; each is recorded where it applies.
 
 | Decision | Recorded in |
 |---|---|
-| Every Approved requirement is committed scope, reconfirmed after the reference applications were read | Draft [ADR 0053](../../../decisions/0053-adopt-authorization-requirements.md) |
+| Every Approved requirement is committed scope, reconfirmed after the reference applications were read | [ADR 0053](../../../decisions/0053-adopt-authorization-requirements.md) |
 | Timetia and indent-edi validate the design and do not limit it; no integration with either is planned | [Reference scenarios](reference-scenarios.md) |
-| Authorization is an in-process module, not a network service; the contract is kept as plain data | Draft ADR 0053 |
+| Authorization is an in-process module, not a network service; the contract is kept as plain data | ADR 0053 |
 | Conditions are named conditions written by developers; administrators attach them | [AUTH-002](model-and-principals.md#auth-002-controlled-runtime-extensibility), [ADR 0054](../../../decisions/0054-authorization-domain-model.md) |
 | Storage and evaluation stay in Kibootia on MySQL, confirmed by measurement | Draft [ADR 0056](../../../decisions/0056-authorization-evaluation-engine.md) |
 | A user may assign only roles whose permissions they hold | [AUTH-028](administration-audit-and-governance.md#auth-028-administrator-hierarchy) |
-| Breaking changes are acceptable: no forks, no users | Draft ADR 0053 |
+| Breaking changes are acceptable: no forks, no users | ADR 0053 |
 
 ## Rejected proposals
 
