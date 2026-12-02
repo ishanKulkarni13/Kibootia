@@ -9,8 +9,9 @@
 #   input.principal  {"kind": "user", "id": "<uuid>", "tenant": "<uuid>"}
 #   input.resource   null for the action as a whole, or {"type", "id", "tenant", "relations": {"owner": ["<uuid>"]}}
 #
-# Both rules below read data.json, so they object to nothing until it lists something. Change the data, or this file,
-# while OPA runs: it reloads them, and Kibootia's next request sees the change.
+# Both rules below read data.json, so they object to nothing until it lists something. OPA runs with --watch, so a
+# changed data.json or policy file applies to Kibootia's next request when the files are on a Linux filesystem. Docker
+# Desktop on Windows and macOS does not pass file changes into the container: run `docker compose restart opa` there.
 package kibootia.guardrails
 
 # A change freeze: the listed actions are refused to everyone while they are listed.
