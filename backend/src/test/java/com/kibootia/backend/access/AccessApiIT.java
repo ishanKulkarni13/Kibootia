@@ -373,6 +373,19 @@ class AccessApiIT extends AdminApiTest {
 	@Test
 	@DisplayName("two administrators removing each other's role at the same moment leave exactly one administrator")
 	void concurrentRemovalLeavesOneAdministrator() throws Exception {
+		// Each takes the role from the other. Whoever comes second has just been demoted, and only an administrator may
+		// change an administrator (ADR 0071), so they are refused with 403.
+		concurrentRemovals(false, 403);
+	}
+
+	@Test
+	@DisplayName("two administrators giving up their own role at once: one stays, by the last-administrator safeguard")
+	void concurrentResignationLeavesOneAdministrator() throws Exception {
+		// Both are still administrators when their turn comes, so what refuses the second is that nobody would be left.
+		concurrentRemovals(true, 409);
+	}
+
+	private void concurrentRemovals(boolean fromThemselves, int refusal) throws Exception {
 		ensureAdmin();
 		signIn(SECOND_ADMIN);
 		String userRole = builtInRoleId("USER");
@@ -384,14 +397,14 @@ class AccessApiIT extends AdminApiTest {
 				makeAdministrator(SECOND_ADMIN);
 				CountDownLatch go = new CountDownLatch(1);
 				List<Future<Integer>> results = new ArrayList<>();
-				results.add(pool.submit(removeRole(go, ADMIN, SECOND_ADMIN, userRole)));
-				results.add(pool.submit(removeRole(go, SECOND_ADMIN, ADMIN, userRole)));
+				results.add(pool.submit(removeRole(go, ADMIN, fromThemselves ? ADMIN : SECOND_ADMIN, userRole)));
+				results.add(pool.submit(removeRole(go, SECOND_ADMIN, fromThemselves ? SECOND_ADMIN : ADMIN, userRole)));
 				go.countDown();
 				List<Integer> statuses = new ArrayList<>();
 				for (Future<Integer> result : results) {
 					statuses.add(result.get());
 				}
-				assertThat(statuses).as("round " + round).containsExactlyInAnyOrder(200, 409);
+				assertThat(statuses).as("round " + round).containsExactlyInAnyOrder(200, refusal);
 				assertThat(count("select count(*) from role_assignment where role_id = unhex(?)",
 						adminRole.replace("-", ""))).as("administrators left in round " + round).isEqualTo(1);
 			}
