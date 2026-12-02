@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-09
 
-> **Implementation:** verified (CI run 42605511477, 2026-11-09). The `notes` module is the reference example (backend only).
+> **Implementation:** verified. The `notes` module is the reference example (backend only). The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0004](../../decisions/0004-separate-api-application-and-persistence-models.md), [ADR 0005](../../decisions/0005-hand-written-model-mappers.md).
 

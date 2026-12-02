@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-24
 
-> **Implementation:** verified for the mechanisms in the table except the broker: durable events, retries, idempotency, locked jobs and the audit entry (CI run 42605511477, 2026-11-09, and later runs). The broker is a recipe that is not written. Known gap: handlers that call an external system run inside a database transaction ([ADR 0058](../decisions/0058-no-external-call-inside-a-database-transaction.md), draft).
+> **Implementation:** verified for the mechanisms in the table except the broker: durable events, retries, idempotency, locked jobs and the audit entry. The broker is a recipe that is not written. Known gap: handlers that call an external system run inside a database transaction ([ADR 0058](../decisions/0058-no-external-call-inside-a-database-transaction.md), draft). The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0014](../decisions/0014-in-process-events-no-broker-initially.md), [ADR 0031](../decisions/0031-transactional-outbox-and-locked-jobs.md), [ADR 0039](../decisions/0039-spring-modulith-module-boundaries-and-outbox.md), [ADR 0046](../decisions/0046-audit-log-design.md).
 

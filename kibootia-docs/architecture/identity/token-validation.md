@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-24
 
-> **Implementation:** verified. `platform/security` and `ResourceServerIT` (14 tests) run in the backend CI job (run 42959703043, 2026-11-11) and cover signature, expiry, issuer, audience, rejection of service-account tokens, deny-by-default, Problem Details and the split between the public issuer and the internal key address; the 403 rows are covered by `AuthorizationIT` and `IdentityGateIT`. Untested: the two rows for an unreachable Keycloak (the key cache is the decoder's default, about five minutes). Not built: the production guard for development defaults (milestone 6).
+> **Implementation:** verified. `platform/security` and `ResourceServerIT` (14 tests) run in the backend CI job and cover signature, expiry, issuer, audience, rejection of service-account tokens, deny-by-default, Problem Details and the split between the public issuer and the internal key address; the 403 rows are covered by `AuthorizationIT` and `IdentityGateIT`. Untested: the two rows for an unreachable Keycloak (the key cache is the decoder's default, about five minutes). Not built: the production guard for development defaults (milestone 6). The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 ## Required checks (owner decision, [ADR 0007](../../decisions/0007-spring-security-resource-server.md))
 

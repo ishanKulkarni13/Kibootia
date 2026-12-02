@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** verified (CI run 42605511477, 2026-11-09). Spring Data JPA, Hibernate 7.4, Flyway and MySQL 8.4 are in use. `BaseEntity` and `SoftDeletableEntity` (package `platform.persistence`) give every table a UUIDv7 key in `BINARY(16)`, the tenant, audit columns and a version; `notes` is the reference table. `PersistenceConventionsIT` runs the conventions on a real MySQL. Decisions made while building: [ADR 0049](../../decisions/0049-milestone-2-implementation-decisions.md).
+> **Implementation:** verified. Spring Data JPA, Hibernate 7.4, Flyway and MySQL 8.4 are in use. `BaseEntity` and `SoftDeletableEntity` (package `platform.persistence`) give every table a UUIDv7 key in `BINARY(16)`, the tenant, audit columns and a version; `notes` is the reference table. `PersistenceConventionsIT` runs the conventions on a real MySQL. Decisions made while building: [ADR 0049](../../decisions/0049-milestone-2-implementation-decisions.md). The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0011](../../decisions/0011-mysql-jpa-hibernate-persistence.md), [ADR 0028](../../decisions/0028-tenant-ready-schema.md), [ADR 0033](../../decisions/0033-uuidv7-identifiers.md), [ADR 0034](../../decisions/0034-soft-delete-with-retention-purge.md).
 

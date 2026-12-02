@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-10
 
-> **Implementation:** verified (CI run 42780048416, 2026-11-10). Every transition below is built. `UserAdministrationIT`, `IdentityGateIT`, `AccessApiIT` and `KeycloakAdminAdapterIT` cover the backend, and three Playwright stories (`administration`, `registration`, `access-denied`) cover it against the real stack with Keycloak and Mailpit.
+> **Implementation:** verified. Every transition below is built. `UserAdministrationIT`, `IdentityGateIT`, `AccessApiIT` and `KeycloakAdminAdapterIT` cover the backend, and three Playwright stories (`administration`, `registration`, `access-denied`) cover it against the real stack with Keycloak and Mailpit. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0025](../../decisions/0025-identity-and-authorization-data-split.md), [ADR 0034](../../decisions/0034-soft-delete-with-retention-purge.md), [ADR 0041](../../decisions/0041-user-lifecycle-and-account-model.md), [ADR 0044](../../decisions/0044-authorization-enforcement-conventions.md), [ADR 0046](../../decisions/0046-audit-log-design.md).
 

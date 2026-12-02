@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** built and verified. The 31 end-to-end tests passed in CI on 2026-11-24 (run 45354022559, pull request #10), which closed OQ-86. The backend, frontend, image build and scan, secret scan and all four rows of the `module-removal` job passed in CI on pull request #7 (run 42959703043, 2026-11-11) and on `main` after the merge (run 42981706613). The end-to-end job was skipped in both of those runs; the 31 end-to-end tests (9 of them the new notes story) first ran in CI in run 45354022559, so the Playwright criterion below is met. Status checked with the GitHub CLI on 2026-11-11 and 2026-11-25. Decisions made while building: [ADR 0052](../../decisions/0052-milestone-5-implementation-decisions.md).
+> **Implementation:** built and verified. The 31 end-to-end tests passed in CI on 2026-11-24, which closed OQ-86. The backend, frontend, image build and scan, secret scan and all four rows of the `module-removal` job passed in CI on pull request #7 and on `main` after the merge. The end-to-end job was skipped in both of those runs; the 31 end-to-end tests (9 of them the new notes story) first ran in CI, so the Playwright criterion below is met. Status checked with the GitHub CLI on 2026-11-11 and 2026-11-25. Decisions made while building: [ADR 0052](../../decisions/0052-milestone-5-implementation-decisions.md). The CI runs are in [implementation status](implementation-status.md).
 
 ## Scope
 

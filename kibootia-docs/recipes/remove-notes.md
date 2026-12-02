@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-24
 
-> **Implementation:** verified (CI run 42959703043, 2026-11-11). The `module-removal` rows "notes (removed)" and "all" apply the script, then run every backend test and the frontend pipeline on what is left.
+> **Implementation:** verified. The `module-removal` rows "notes (removed)" and "all" apply the script, then run every backend test and the frontend pipeline on what is left. The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Problem
 

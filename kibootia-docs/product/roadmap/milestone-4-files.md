@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** built; every criterion is covered by tests that passed in CI (CI run 42873216224, 2026-11-10, pull request #6): 103 fast and 238 integration backend tests, 168 frontend unit tests and 22 end-to-end tests against the full stack, 8 of them the avatar story. Decisions made while building: [ADR 0051](../../decisions/0051-milestone-4-implementation-decisions.md).
+> **Implementation:** built; every criterion is covered by tests that passed in CI: 103 fast and 238 integration backend tests, 168 frontend unit tests and 22 end-to-end tests against the full stack, 8 of them the avatar story. Decisions made while building: [ADR 0051](../../decisions/0051-milestone-4-implementation-decisions.md). The CI runs are in [implementation status](implementation-status.md).
 
 ## Scope
 

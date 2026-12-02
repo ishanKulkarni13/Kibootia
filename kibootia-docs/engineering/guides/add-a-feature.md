@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** verified for the backend and the frontend unit tests (CI run 42959703043, 2026-11-11). The notes end-to-end story passed in CI run 45354022559 (2026-11-24), so the browser path of the example is verified too ([verification standard](../testing/verification-standard.md)).
+> **Implementation:** verified for the backend and the frontend unit tests. The notes end-to-end story passed (2026-11-24), so the browser path of the example is verified too ([verification standard](../testing/verification-standard.md)). The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 ## Goal
 

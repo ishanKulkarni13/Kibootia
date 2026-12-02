@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-09
 
-> **Implementation:** verified (CI run 42605511477, 2026-11-09). Migrations live in one folder per module (`platform`, `audit`, `notes`) and follow the naming below; `BackendApplicationIT` applies all of them to an empty MySQL and lets Hibernate validate the schema. Test-only tables live in `src/test/resources/db/migration/test-fixtures` and are never part of the application.
+> **Implementation:** verified. Migrations live in one folder per module (`platform`, `audit`, `notes`) and follow the naming below; `BackendApplicationIT` applies all of them to an empty MySQL and lets Hibernate validate the schema. Test-only tables live in `src/test/resources/db/migration/test-fixtures` and are never part of the application. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decision: [ADR 0012](../../decisions/0012-flyway-managed-schema-evolution.md).
 

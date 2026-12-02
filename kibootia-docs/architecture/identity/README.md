@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-10
 
-> **Implementation:** sign-in and token validation are verified (CI run 42605511477, 2026-11-09); roles, profiles and administration are verified (CI run 42780048416, 2026-11-10). See the documents below for each.
+> **Implementation:** sign-in and token validation are verified; roles, profiles and administration are verified. See the documents below for each. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 | Item | Summary |
 |---|---|

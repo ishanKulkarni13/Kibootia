@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** verified (`OpaGuardrailIT` against a real OPA 1.22.2, `OpaUnreachableIT`, `PolicyConfigurationTest`, and the policy's own `opa test`; CI run 45385703846, 2026-11-24).
+> **Implementation:** verified (`OpaGuardrailIT` against a real OPA 1.22.2, `OpaUnreachableIT`, `PolicyConfigurationTest`, and the policy's own `opa test`). The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Problem
 

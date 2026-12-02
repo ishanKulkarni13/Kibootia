@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** built; every criterion is covered by tests that passed in CI (run 42605511477, 2026-11-09, pull request #4). Backend: 71 fast tests and 137 integration tests. Frontend: 99 unit tests. Decisions made while building: [ADR 0049](../../decisions/0049-milestone-2-implementation-decisions.md).
+> **Implementation:** built; every criterion is covered by tests that passed in CI. Backend: 71 fast tests and 137 integration tests. Frontend: 99 unit tests. Decisions made while building: [ADR 0049](../../decisions/0049-milestone-2-implementation-decisions.md). The CI runs are in [implementation status](implementation-status.md).
 
 ## Scope
 

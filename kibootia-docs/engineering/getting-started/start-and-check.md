@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** the container route below (`pnpm apps:up`) was run on a Windows machine on 2026-11-10 from freshly reset volumes, and the checks in section 4 passed there and in CI (run 42780048416, pull request #5). The host route (`pnpm dev`) was last run for milestone 1 and is not re-run for milestone 3. Not run on macOS or Linux. The photo checks (steps 16 to 18) describe milestone 4. Their automated counterpart, the avatar end-to-end story, passed against the full stack in CI (run 42873216224, pull request #6); nobody has walked through the steps by hand yet.
+> **Implementation:** the container route below (`pnpm apps:up`) was run on a Windows machine on 2026-11-10 from freshly reset volumes, and the checks in section 4 passed there and in CI. The host route (`pnpm dev`) was last run for milestone 1 and is not re-run for milestone 3. Not run on macOS or Linux. The photo checks (steps 16 to 18) describe milestone 4. Their automated counterpart, the avatar end-to-end story, passed against the full stack in CI; nobody has walked through the steps by hand yet. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 ## Goal
 

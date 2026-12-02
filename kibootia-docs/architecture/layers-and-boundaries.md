@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-24
 
-> **Implementation:** verified for the rules the tests enforce: module boundaries and architecture rules 1 and 4 to 11 (`ModularityTest` and `ArchitectureTest` in the backend CI job, run 42959703043, 2026-11-11). The rest of the page is description. Per module detail: the [module catalogue](module-catalogue.md).
+> **Implementation:** verified for the rules the tests enforce: module boundaries and architecture rules 1 and 4 to 11 (`ModularityTest` and `ArchitectureTest` in the backend CI job). The rest of the page is description. Per module detail: the [module catalogue](module-catalogue.md). The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0002](../decisions/0002-modular-monolith.md), [ADR 0003](../decisions/0003-hexagonal-architecture-where-boundaries-matter.md), [ADR 0004](../decisions/0004-separate-api-application-and-persistence-models.md), [ADR 0039](../decisions/0039-spring-modulith-module-boundaries-and-outbox.md).
 
