@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -40,9 +39,9 @@ import com.kibootia.backend.platform.ratelimit.RateLimiter;
  * Who holds which role (ADR 0025, ADR 0041). It serves the role screens of the administration interface and, through
  * {@link RoleAssignments}, the steps of the user lifecycle that {@code identity} drives.
  *
- * <p>The safeguards live here because this module owns the assignments: the administrator role is only given by an
- * administrator, and the last administrator who can still sign in cannot be removed ({@link
- * #ensureNotLastAdministrator}).
+ * <p>The safeguards live here because this module owns the assignments: only an administrator changes an
+ * administrator's roles or gives or takes the administrator role (ADR 0071), taking a role away is checked like giving
+ * it, and the last administrator who can still sign in cannot be removed ({@link #ensureNotLastAdministrator}).
  */
 @Service
 public class RoleAssignmentService implements RoleAssignments {
@@ -61,17 +60,20 @@ public class RoleAssignmentService implements RoleAssignments {
 
 	private final Authorization authorization;
 
+	private final Administrators administrators;
+
 	private final AuditLog auditLog;
 
 	private final RateLimiter rateLimiter;
 
 	RoleAssignmentService(RoleStore roles, BuiltInRoles builtIns, PermissionRegistry registry, UserDirectory users,
-			Authorization authorization, AuditLog auditLog, RateLimiter rateLimiter) {
+			Authorization authorization, Administrators administrators, AuditLog auditLog, RateLimiter rateLimiter) {
 		this.roles = roles;
 		this.builtIns = builtIns;
 		this.registry = registry;
 		this.users = users;
 		this.authorization = authorization;
+		this.administrators = administrators;
 		this.auditLog = auditLog;
 		this.rateLimiter = rateLimiter;
 	}
@@ -87,8 +89,10 @@ public class RoleAssignmentService implements RoleAssignments {
 	}
 
 	/**
-	 * Makes the user's roles exactly {@code roleIds}. The administrator role can only be given by an administrator, and
-	 * taking it from the last active administrator is refused. Every added and removed role is audited.
+	 * Makes the user's roles exactly {@code roleIds}. Only an administrator may change an administrator's roles, or give
+	 * or take away the administrator role; taking it from the last active administrator is refused. Any other role can be
+	 * given only by someone who holds what it carries, and taken away only by such a person or by an administrator.
+	 * Every added and removed role is audited.
 	 *
 	 * <p>READ_COMMITTED so the last-administrator count sees what a concurrent commit changed.
 	 */
@@ -97,6 +101,7 @@ public class RoleAssignmentService implements RoleAssignments {
 	public List<RoleSummary> replaceRolesOfUser(UUID userId, Set<UUID> roleIds) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
 		requireExistingUser(userId);
+		this.administrators.lock();
 		Map<UUID, Role> wanted = rolesById(roleIds);
 		Set<UUID> current = this.roles.roleIdsOf(userId);
 		Role admin = this.builtIns.admin();
@@ -106,14 +111,21 @@ public class RoleAssignmentService implements RoleAssignments {
 		Set<UUID> removed = new LinkedHashSet<>(current);
 		removed.removeAll(wanted.keySet());
 
-		if (added.contains(admin.id())) {
-			requireAdministrator();
+		if ((!added.isEmpty() || !removed.isEmpty())
+				&& (current.contains(admin.id()) || wanted.containsKey(admin.id()))) {
+			this.administrators.requireCallerIsAdministrator(
+					"Only an administrator can change an administrator's roles or make someone an administrator");
 		}
-		requireHoldsWhatTheyGive(added.stream().map(wanted::get).toList());
+		Map<UUID, Role> removedRoles = rolesById(removed);
+		requireHolds(added.stream().map(wanted::get).toList());
+		// Taking a role away is checked like giving it: it changes what someone may do, and a role with a deny gives access
+		// back. An administrator may always take a role away, so that no deny can leave nobody able to lift it.
+		if (!removed.isEmpty() && !this.administrators.callerIsAdministrator()) {
+			requireHolds(removedRoles.values());
+		}
 		if (removed.contains(admin.id())) {
 			ensureNotLastAdministrator(userId);
 		}
-		Map<UUID, Role> removedRoles = rolesById(removed);
 		UUID actor = this.authorization.currentUserId();
 		for (UUID roleId : added) {
 			this.roles.assign(userId, roleId, actor);
@@ -147,7 +159,9 @@ public class RoleAssignmentService implements RoleAssignments {
 	public Map<String, List<Reach>> effectiveGrantsOf(UUID userId) {
 		Set<String> denied = new TreeSet<>();
 		Map<String, Set<Reach>> allowed = new java.util.TreeMap<>();
-		for (Role role : this.roles.findAll(this.roles.roleIdsOf(userId))) {
+		List<Role> held = this.roles.findAll(this.roles.roleIdsOf(userId));
+		boolean administrator = held.stream().anyMatch((role) -> role.builtIn() == Role.BuiltIn.ADMIN);
+		for (Role role : held) {
 			for (Grant grant : role.grants()) {
 				if (!this.registry.isValid(grant)) {
 					continue;
@@ -155,7 +169,7 @@ public class RoleAssignmentService implements RoleAssignments {
 				if (grant.allows()) {
 					allowed.computeIfAbsent(grant.action(), (key) -> new LinkedHashSet<>()).add(grant.reach());
 				}
-				else {
+				else if (!(administrator && this.registry.isKeptByAdministrators(grant.action()))) {
 					denied.add(grant.action());
 				}
 			}
@@ -212,9 +226,9 @@ public class RoleAssignmentService implements RoleAssignments {
 		Map<UUID, Role> wanted = rolesById(new LinkedHashSet<>(roleIds));
 		Role admin = this.builtIns.admin();
 		if (wanted.containsKey(admin.id())) {
-			requireAdministrator();
+			this.administrators.requireCallerIsAdministrator("Only an administrator can give the administrator role");
 		}
-		requireHoldsWhatTheyGive(wanted.values());
+		requireHolds(wanted.values());
 		Set<UUID> current = this.roles.roleIdsOf(userId);
 		UUID actor = this.authorization.currentUserId();
 		for (Role role : wanted.values()) {
@@ -259,6 +273,16 @@ public class RoleAssignmentService implements RoleAssignments {
 
 	@Override
 	@Transactional(propagation = Propagation.MANDATORY)
+	@NoAuthorization("a safeguard the calling use case has already authorized")
+	public void requireAdministratorToActOn(UUID userId) {
+		this.administrators.lock();
+		if (this.administrators.isAdministrator(userId)) {
+			this.administrators.requireCallerIsAdministrator("Only an administrator can do this to an administrator");
+		}
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
 	@NoAuthorization("part of erasing a user, which identity has authorized")
 	public void removeAll(UUID userId) {
 		this.roles.unassignAll(userId);
@@ -273,26 +297,19 @@ public class RoleAssignmentService implements RoleAssignments {
 		}
 	}
 
-	/** Giving the administrator role is what an administrator does; no other permission is enough. */
-	private void requireAdministrator() {
-		UUID caller = this.authorization.currentUserId();
-		if (!this.roles.roleIdsOf(caller).contains(this.builtIns.admin().id())) {
-			throw new AccessDeniedException("Only an administrator can give the administrator role");
-		}
-	}
-
 	/**
-	 * A caller can give a role only if they hold every grant it carries, at least as far as it reaches: the same rule
-	 * that limits what a role editor can put into a role ({@code RoleService}). Without it, {@code access.roles.assign}
-	 * alone would let someone acquire any role. The administrator role is left to {@link #requireAdministrator}.
+	 * A caller can give or take away a role only if they hold every grant it carries, allow or deny, at least as far as
+	 * it reaches: the same rule that limits what a role editor can put into a role ({@code RoleService}). Without it,
+	 * {@code access.roles.assign} alone would let someone acquire any role, or shake off a restriction. The
+	 * administrator role is left to the rule that only an administrator touches it.
 	 */
-	private void requireHoldsWhatTheyGive(Collection<Role> given) {
-		for (Role role : given) {
+	private void requireHolds(Collection<Role> changed) {
+		for (Role role : changed) {
 			if (role.builtIn() == Role.BuiltIn.ADMIN) {
 				continue;
 			}
 			Grantable.requireHeld(this.authorization,
-					role.grants().stream().filter(this.registry::isValid).filter(Grant::allows).toList());
+					role.grants().stream().filter(this.registry::isValid).toList());
 		}
 	}
 

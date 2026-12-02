@@ -37,7 +37,8 @@ public interface RoleAssignments {
 
 	/**
 	 * Gives an invited user the roles the inviting administrator chose, after the default one. The caller needs
-	 * permission to assign roles, and the administrator role may only be given by an administrator.
+	 * permission to assign roles, must hold what each role carries, and the administrator role may only be given by an
+	 * administrator.
 	 */
 	void assignInitialRoles(UUID userId, Collection<UUID> roleIds);
 
@@ -53,6 +54,13 @@ public interface RoleAssignments {
 	 * calling transaction must use {@code READ_COMMITTED}, so the count sees what a concurrent commit changed.
 	 */
 	void ensureNotLastAdministrator(UUID userId);
+
+	/**
+	 * Refuses with 403 when the user is an administrator and the caller is not: only an administrator may disable,
+	 * enable, delete, restore or erase an administrator (ADR 0071). It locks the administrator role until the calling
+	 * transaction ends, which must use {@code READ_COMMITTED}.
+	 */
+	void requireAdministratorToActOn(UUID userId);
 
 	/** Removes every role from the user, when the user is erased. */
 	void removeAll(UUID userId);

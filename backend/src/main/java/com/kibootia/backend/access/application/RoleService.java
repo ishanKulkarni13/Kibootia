@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.kibootia.backend.access.AccessPermissions;
@@ -28,8 +29,9 @@ import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
  * The use cases for roles (ADR 0025, ADR 0044, ADR 0054). A role is a set of grants. Every change is audited in its own
- * transaction, and two rules stop role editing from becoming a way to escalate privilege: an editor can only give a role
- * grants they hold themselves, at least as far as they reach, and the administrator role cannot be edited at all.
+ * transaction, and rules stop role editing from becoming a way to escalate privilege: an editor can only put into a role,
+ * or take out of it, grants they hold themselves, at least as far as they reach; only an administrator can add a deny to a
+ * role an administrator holds (ADR 0071); and the administrator role cannot be edited at all.
  */
 @Service
 public class RoleService {
@@ -54,17 +56,20 @@ public class RoleService {
 
 	private final Authorization authorization;
 
+	private final Administrators administrators;
+
 	private final AuditLog auditLog;
 
 	private final RateLimiter rateLimiter;
 
 	private final AccessProperties properties;
 
-	RoleService(RoleStore roles, PermissionRegistry registry, Authorization authorization, AuditLog auditLog,
-			RateLimiter rateLimiter, AccessProperties properties) {
+	RoleService(RoleStore roles, PermissionRegistry registry, Authorization authorization, Administrators administrators,
+			AuditLog auditLog, RateLimiter rateLimiter, AccessProperties properties) {
 		this.roles = roles;
 		this.registry = registry;
 		this.authorization = authorization;
+		this.administrators = administrators;
 		this.auditLog = auditLog;
 		this.rateLimiter = rateLimiter;
 		this.properties = properties;
@@ -117,10 +122,11 @@ public class RoleService {
 		return created;
 	}
 
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(AccessPermissions.MANAGE_ROLES)
 	public Role update(UUID id, RoleChanges changes) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.administrators.lock();
 		Role current = this.roles.find(id).orElseThrow(RoleService::notFound);
 		if (current.builtIn() == Role.BuiltIn.ADMIN) {
 			throw protectedRole("The administrator role holds every permission, for every record, and cannot be edited.");
@@ -133,6 +139,15 @@ public class RoleService {
 		Set<Grant> added = difference(grants, current.grants());
 		Set<Grant> removed = difference(current.grants(), grants);
 		Grantable.requireHeld(this.authorization, added);
+		// Taking a grant out of a role is checked like putting it in; an administrator may always take one out.
+		if (!removed.isEmpty() && !this.administrators.callerIsAdministrator()) {
+			Grantable.requireHeld(this.authorization, removed.stream().filter(this.registry::isValid).toList());
+		}
+		if (added.stream().anyMatch((grant) -> !grant.allows())
+				&& this.administrators.includesAdministrator(this.roles.holdersOf(id))) {
+			this.administrators.requireCallerIsAdministrator(
+					"An administrator holds this role, so only an administrator can add a deny grant to it");
+		}
 		if (!name.equals(current.name()) && this.roles.nameInUse(name, id)) {
 			throw nameInUse();
 		}
