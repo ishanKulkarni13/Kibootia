@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.kibootia.backend.identity.application.AvatarService;
-import com.kibootia.backend.identity.application.AvatarSize;
-import com.kibootia.backend.identity.application.ProfileService;
+import com.kibootia.backend.identity.application.profile.AvatarService;
+import com.kibootia.backend.identity.application.profile.AvatarSize;
+import com.kibootia.backend.identity.application.profile.ProfileService;
 import com.kibootia.backend.platform.errors.ApiException;
 
 /**

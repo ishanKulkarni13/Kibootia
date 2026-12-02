@@ -1,4 +1,4 @@
-package com.kibootia.backend.identity.application;
+package com.kibootia.backend.identity.application.profile;
 
 /** The sizes an avatar is kept in. The names are the renditions of {@link AvatarService#AVATAR}. */
 public enum AvatarSize {

@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.kibootia.backend.identity.application.MyProfile;
-import com.kibootia.backend.identity.application.ProfileService;
+import com.kibootia.backend.identity.application.profile.MyProfile;
+import com.kibootia.backend.identity.application.profile.ProfileService;
 import com.kibootia.backend.identity.application.UserProfile;
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.errors.ApiFieldError;

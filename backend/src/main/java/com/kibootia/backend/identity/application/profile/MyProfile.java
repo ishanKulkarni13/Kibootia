@@ -1,10 +1,11 @@
-package com.kibootia.backend.identity.application;
+package com.kibootia.backend.identity.application.profile;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.kibootia.backend.access.RoleSummary;
+import com.kibootia.backend.identity.application.UserProfile;
 import com.kibootia.backend.platform.authorization.Reach;
 
 /**
