@@ -160,10 +160,14 @@ public class RoleService {
 		return updated;
 	}
 
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(AccessPermissions.MANAGE_ROLES)
 	public void delete(UUID id) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		// Locked before the holders are counted, so that nobody can be given the role between the count and the delete.
+		if (!this.roles.lock(id)) {
+			throw notFound();
+		}
 		Role role = this.roles.find(id).orElseThrow(RoleService::notFound);
 		if (role.isBuiltIn()) {
 			throw protectedRole("The built-in roles cannot be deleted.");

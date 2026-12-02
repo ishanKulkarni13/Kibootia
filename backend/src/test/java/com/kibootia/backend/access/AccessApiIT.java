@@ -425,6 +425,44 @@ class AccessApiIT extends AdminApiTest {
 		};
 	}
 
+	@Test
+	@DisplayName("deleting a role while it is being given: one of the two is refused, and no assignment to a deleted role remains")
+	void deletingAndAssigningAtOnce() throws Exception {
+		ensureAdmin();
+		signIn(ALICE);
+		String userRole = builtInRoleId("USER");
+		ExecutorService pool = Executors.newFixedThreadPool(2);
+		try {
+			for (int round = 0; round < 10; round++) {
+				String role = createRole("Contested " + round);
+				CountDownLatch go = new CountDownLatch(1);
+				Future<Integer> assign = pool.submit(() -> {
+					go.await();
+					return put(admin(), "/api/v1/users/" + ALICE + "/roles",
+							"{\"roleIds\":[\"" + userRole + "\",\"" + role + "\"]}")
+						.andReturn()
+						.getResponse()
+						.getStatus();
+				});
+				Future<Integer> remove = pool.submit(() -> {
+					go.await();
+					return delete(admin(), "/api/v1/roles/" + role).andReturn().getResponse().getStatus();
+				});
+				go.countDown();
+				assertThat(List.of(assign.get(), remove.get())).as("round " + round)
+					.isIn(List.of(200, 409), List.of(400, 204));
+				assertThat(count("select count(*) from role_assignment ra join role r on r.id = ra.role_id "
+						+ "where r.deleted_at is not null"))
+					.as("assignments to a deleted role after round " + round)
+					.isZero();
+				setRoles(ALICE, userRole);
+			}
+		}
+		finally {
+			pool.shutdownNow();
+		}
+	}
+
 	// --- freshness -------------------------------------------------------------------------------------------------------
 
 	@Test

@@ -202,8 +202,8 @@ class JpaRoleStore implements RoleStore {
 	}
 
 	@Override
-	public void lock(UUID roleId) {
-		this.roles.lockById(roleId).orElseThrow();
+	public boolean lock(UUID roleId) {
+		return this.roles.lockById(roleId).isPresent();
 	}
 
 	@Override
