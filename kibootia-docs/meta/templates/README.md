@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-10-27
+- **Last updated:** 2026-11-30
 
 > **Implementation:** not applicable (index).
 
@@ -16,3 +16,4 @@ Copy a template to start a new document. Only the templates that are actually ne
 | [spec.md](spec.md) | Technical specifications of a concern (architecture, data, API, operations) |
 | [guide.md](guide.md) | Task-oriented how-tos |
 | [recipe.md](recipe.md) | Integration recipes in `recipes/` ([ADR 0036](../../decisions/0036-technology-catalogue-and-recipes-areas.md)) |
+| [audit.md](audit.md) | The front page of an audit in `audits/` ([ADR 0070](../../decisions/0070-dated-audit-folders.md)) |

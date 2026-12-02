@@ -83,5 +83,6 @@ Accepted does not mean implemented: see [implementation status](../product/roadm
 | 0067 | Actions only the system performs | platform | accepted | 2026-11-25 | [0067](0067-actions-only-the-system-performs.md) |
 | 0068 | Apache License 2.0 | platform | accepted | 2026-11-25 | [0068](0068-apache-2-0-licence.md) |
 | 0069 | Stay on MySQL until live multi-tenancy | platform | accepted | 2026-11-25 | [0069](0069-stay-on-mysql-until-multi-tenancy.md) |
+| 0070 | Dated audit folders | platform | accepted | 2026-11-30 | [0070](0070-dated-audit-folders.md) |
 
 Module-scoped ADRs will be listed here too once modules exist.
