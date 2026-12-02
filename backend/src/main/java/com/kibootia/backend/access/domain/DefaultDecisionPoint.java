@@ -134,6 +134,11 @@ public final class DefaultDecisionPoint implements PolicyDecisionPoint {
 	}
 
 	@Override
+	public boolean isOnRecord(String action) {
+		return this.registry.isOnRecord(action);
+	}
+
+	@Override
 	public boolean isSensitive(String action) {
 		return this.registry.isSensitive(action);
 	}

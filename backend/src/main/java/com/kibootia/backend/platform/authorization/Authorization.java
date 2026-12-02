@@ -66,13 +66,22 @@ public class Authorization {
 				return AccessFilter.NOTHING;
 			}
 
+			@Override
+			public boolean isOnRecord(String action) {
+				return false;
+			}
+
 		};
 	}
 
 	// --- decisions ---------------------------------------------------------------------------------------------------
 
-	/** The decision for an action on the collection, with its reason. */
+	/**
+	 * The decision for an action on the collection, with its reason. An action on a record is refused here as a
+	 * programming error: pass the record, or ask the question you mean with {@link #canForSomeRecords}.
+	 */
 	public Decision decide(String action) {
+		requireNotOnRecord(action);
 		return decide(action, (ResourceRef) null);
 	}
 
@@ -88,9 +97,22 @@ public class Authorization {
 		return decision;
 	}
 
-	/** Whether the principal holds the action at all: on the collection, or on at least some records. */
+	/** Whether the principal may perform an action on the collection. Not for an action on a record. */
 	public boolean can(String action) {
 		return decide(action).allowed();
+	}
+
+	/**
+	 * Whether the principal holds an action at all, for at least some records. This says nothing about any particular
+	 * record: use it to show or hide a screen, never to allow an operation on one.
+	 */
+	public boolean canForSomeRecords(String action) {
+		return !filter(action).isNothing();
+	}
+
+	/** Like {@link #canForSomeRecords} but refuses with 403, as {@link #requireFilter} does. */
+	public void requireForSomeRecords(String action) {
+		requireFilter(action);
 	}
 
 	/** Whether the principal may perform the action on this record. */
@@ -139,6 +161,13 @@ public class Authorization {
 		}
 	}
 
+	private void requireNotOnRecord(String action) {
+		if (this.decisionPoint.isOnRecord(action)) {
+			throw new IllegalStateException("'" + action
+					+ "' is checked with the record: pass the record, or use requireFilter or requireForSomeRecords");
+		}
+	}
+
 	// --- lists -------------------------------------------------------------------------------------------------------
 
 	/** Which records the principal may perform the action on; {@link AccessFilter#NOTHING} when none. */
@@ -151,7 +180,7 @@ public class Authorization {
 		AccessFilter filter = filter(action);
 		if (filter.isNothing()) {
 			// Recorded as a refusal of the action on the collection, so a refused list leaves a record too.
-			decide(action);
+			decide(action, (ResourceRef) null);
 			throw denied(action);
 		}
 		return filter;

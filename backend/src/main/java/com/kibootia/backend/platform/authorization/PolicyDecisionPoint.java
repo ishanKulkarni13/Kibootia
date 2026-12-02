@@ -23,6 +23,12 @@ public interface PolicyDecisionPoint {
 	AccessFilter filter(Principal principal, String action);
 
 	/** Whether allowed decisions of this action are recorded too, not only refusals; declared by its module. */
+	/**
+	 * Whether the action is decided about one record, so that asking about it without one would only say whether the
+	 * principal holds it for some record (finding F6).
+	 */
+	boolean isOnRecord(String action);
+
 	default boolean isSensitive(String action) {
 		return false;
 	}
