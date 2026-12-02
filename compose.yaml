@@ -149,13 +149,14 @@ services:
   # Open Policy Agent with Kibootia's guardrail policy (ADR 0066), for the optional `policy` module. Only on this machine.
   # The profile `policy` starts it; the backend asks it only when KIBOOTIA_POLICY_OPA_ENABLED=true, and only about the
   # actions in KIBOOTIA_POLICY_OPA_ACTIONS. The image has no shell, so there is no health check; the backend fails closed
-  # for those actions while OPA is not answering.
+  # for those actions while OPA is not answering. `--watch` reloads a changed policy or data file. Docker Desktop on
+  # Windows and macOS does not pass file changes into the container: restart the service there after an edit.
   opa:
     image: openpolicyagent/opa:1.22.2
     container_name: kibootia-opa
     restart: unless-stopped
     profiles: ["policy"]
-    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=info", "/policies"]
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=info", "--watch", "/policies"]
     ports:
       - "127.0.0.1:8181:8181"
     volumes:
