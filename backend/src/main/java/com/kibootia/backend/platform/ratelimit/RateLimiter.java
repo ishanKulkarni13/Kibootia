@@ -1,7 +1,8 @@
 package com.kibootia.backend.platform.ratelimit;
 
 import java.time.Duration;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,14 +42,15 @@ public class RateLimiter {
 	/** Requests the limiter refused, by category (ADR 0061). A rise says someone is using up an allowance. */
 	static final String REJECTIONS = "kibootia.ratelimit.rejections";
 
-	private final Map<RateLimitCategory, Limiter> limiters = new EnumMap<>(RateLimitCategory.class);
+	private final Map<RateLimitCategory, Limiter> limiters = new LinkedHashMap<>();
 
 	private final ObjectProvider<MeterRegistry> meters;
 
-	RateLimiter(Authorization authorization, RateLimitProperties properties, ObjectProvider<MeterRegistry> meters) {
+	RateLimiter(Authorization authorization, RateLimitProperties properties, List<RateLimitProvider> providers,
+			ObjectProvider<MeterRegistry> meters) {
 		this.authorization = authorization;
 		this.meters = meters;
-		properties.effective().forEach((category, limit) -> this.limiters.put(category,
+		properties.effective(providers.stream().flatMap((provider) -> provider.categories().stream()).toList()).forEach((category, limit) -> this.limiters.put(category,
 				new Limiter(limit.capacity(), limit.period())));
 	}
 
@@ -63,13 +65,17 @@ public class RateLimiter {
 
 	/** As {@link #acquire(RateLimitCategory)}, for work done on behalf of a named user. */
 	public void acquire(RateLimitCategory category, UUID user) {
-		ConsumptionProbe probe = this.limiters.get(category).bucketOf(user).tryConsumeAndReturnRemaining(1);
+		Limiter limiter = this.limiters.get(category);
+		if (limiter == null) {
+			throw new IllegalStateException("No module declares the rate limit " + category.name());
+		}
+		ConsumptionProbe probe = limiter.bucketOf(user).tryConsumeAndReturnRemaining(1);
 		if (!probe.isConsumed()) {
 			MeterRegistry registry = this.meters.getIfAvailable();
 			if (registry != null) {
 				Counter.builder(REJECTIONS)
 					.description("Requests refused by the rate limiter, by category")
-					.tag("category", category.name().toLowerCase(java.util.Locale.ROOT))
+					.tag("category", category.name().replace('-', '_'))
 					.register(registry)
 					.increment();
 			}

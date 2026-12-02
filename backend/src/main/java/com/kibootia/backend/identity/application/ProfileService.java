@@ -9,12 +9,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.kibootia.backend.access.RoleAssignments;
-import com.kibootia.backend.platform.files.StoredFiles;
+import com.kibootia.backend.identity.IdentityRateLimits;
 import com.kibootia.backend.platform.authorization.Authorization;
 import com.kibootia.backend.platform.authorization.NoAuthorization;
 import com.kibootia.backend.platform.authorization.Reach;
 import com.kibootia.backend.platform.errors.ApiException;
-import com.kibootia.backend.platform.ratelimit.RateLimitCategory;
+import com.kibootia.backend.platform.files.StoredFiles;
 import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
@@ -77,7 +77,7 @@ public class ProfileService {
 	@NoAuthorization("a user asks for their own verification email; it is how an unverified user becomes verified")
 	public void resendVerificationEmail() {
 		UUID id = this.authorization.currentUserId();
-		this.rateLimiter.acquire(RateLimitCategory.VERIFICATION_RESEND);
+		this.rateLimiter.acquire(IdentityRateLimits.VERIFICATION_RESEND);
 		try {
 			IdentityProviderAdmin.Account account = this.keycloak.find(id).orElseThrow(ProfileService::notFound);
 			if (account.emailVerified()) {

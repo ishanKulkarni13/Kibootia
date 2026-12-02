@@ -1,6 +1,7 @@
 package com.kibootia.backend.platform.ratelimit;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -28,20 +29,30 @@ class RateLimiterTest {
 	/** No registry: the limiter must work without metrics. */
 	static final ObjectProvider<MeterRegistry> METERS = new StaticListableBeanFactory().getBeanProvider(MeterRegistry.class);
 
-	static RateLimiter limiter(Map<RateLimitCategory, Limit> limits) {
+	static final RateLimitCategory INVITATIONS = new RateLimitCategory("invitations", 20, Duration.ofHours(1));
+
+	static final RateLimitCategory ADMIN_ACTIONS = new RateLimitCategory("admin-actions", 120, Duration.ofMinutes(1));
+
+	static final RateLimitCategory VERIFICATION_RESEND = new RateLimitCategory("verification-resend", 3,
+			Duration.ofHours(1));
+
+	static final RateLimitProvider DECLARED = () -> List.of(INVITATIONS, ADMIN_ACTIONS, VERIFICATION_RESEND,
+			new RateLimitCategory("uploads", 30, Duration.ofMinutes(10)));
+
+	static RateLimiter limiter(Map<String, Limit> limits) {
 		// The overload that names the user does not need the current caller.
-		return new RateLimiter(null, new RateLimitProperties(limits), METERS);
+		return new RateLimiter(null, new RateLimitProperties(limits), List.of(DECLARED), METERS);
 	}
 
 	@Test
 	@DisplayName("allows the capacity, then answers 429 with a Retry-After of at least a second")
 	void refusesWhenTheBucketIsEmpty() {
-		RateLimiter limiter = limiter(Map.of(RateLimitCategory.INVITATIONS, new Limit(2, Duration.ofHours(1))));
+		RateLimiter limiter = limiter(Map.of("invitations", new Limit(2, Duration.ofHours(1))));
 
-		limiter.acquire(RateLimitCategory.INVITATIONS, ALICE);
-		limiter.acquire(RateLimitCategory.INVITATIONS, ALICE);
+		limiter.acquire(INVITATIONS, ALICE);
+		limiter.acquire(INVITATIONS, ALICE);
 
-		assertThatThrownBy(() -> limiter.acquire(RateLimitCategory.INVITATIONS, ALICE))
+		assertThatThrownBy(() -> limiter.acquire(INVITATIONS, ALICE))
 			.isInstanceOfSatisfying(ApiException.class, (ex) -> {
 				assertThat(ex.status().value()).isEqualTo(429);
 				assertThat(ex.code()).isEqualTo("platform.rate_limited");
@@ -52,22 +63,22 @@ class RateLimiterTest {
 	@Test
 	@DisplayName("keeps a bucket per user, so one user's flood does not block another")
 	void bucketsArePerUser() {
-		RateLimiter limiter = limiter(Map.of(RateLimitCategory.INVITATIONS, new Limit(1, Duration.ofHours(1))));
+		RateLimiter limiter = limiter(Map.of("invitations", new Limit(1, Duration.ofHours(1))));
 
-		limiter.acquire(RateLimitCategory.INVITATIONS, ALICE);
+		limiter.acquire(INVITATIONS, ALICE);
 
-		assertThatThrownBy(() -> limiter.acquire(RateLimitCategory.INVITATIONS, ALICE)).isInstanceOf(ApiException.class);
-		assertThatCode(() -> limiter.acquire(RateLimitCategory.INVITATIONS, BOB)).doesNotThrowAnyException();
+		assertThatThrownBy(() -> limiter.acquire(INVITATIONS, ALICE)).isInstanceOf(ApiException.class);
+		assertThatCode(() -> limiter.acquire(INVITATIONS, BOB)).doesNotThrowAnyException();
 	}
 
 	@Test
 	@DisplayName("keeps a bucket per category, so invitations do not use up administrative actions")
 	void bucketsArePerCategory() {
-		RateLimiter limiter = limiter(Map.of(RateLimitCategory.INVITATIONS, new Limit(1, Duration.ofHours(1))));
+		RateLimiter limiter = limiter(Map.of("invitations", new Limit(1, Duration.ofHours(1))));
 
-		limiter.acquire(RateLimitCategory.INVITATIONS, ALICE);
+		limiter.acquire(INVITATIONS, ALICE);
 
-		assertThatCode(() -> limiter.acquire(RateLimitCategory.ADMIN_ACTIONS, ALICE)).doesNotThrowAnyException();
+		assertThatCode(() -> limiter.acquire(ADMIN_ACTIONS, ALICE)).doesNotThrowAnyException();
 	}
 
 	@Test
@@ -75,21 +86,32 @@ class RateLimiterTest {
 	void defaultsApply() {
 		RateLimiter limiter = limiter(Map.of());
 
-		for (int i = 0; i < RateLimitCategory.VERIFICATION_RESEND.defaultCapacity(); i++) {
-			limiter.acquire(RateLimitCategory.VERIFICATION_RESEND, ALICE);
+		for (int i = 0; i < VERIFICATION_RESEND.defaultCapacity(); i++) {
+			limiter.acquire(VERIFICATION_RESEND, ALICE);
 		}
 
-		assertThatThrownBy(() -> limiter.acquire(RateLimitCategory.VERIFICATION_RESEND, ALICE))
+		assertThatThrownBy(() -> limiter.acquire(VERIFICATION_RESEND, ALICE))
 			.isInstanceOf(ApiException.class);
 	}
 
 	@Test
 	@DisplayName("refuses a limit that cannot work")
 	void refusesNonsenseLimits() {
-		assertThatThrownBy(() -> limiter(Map.of(RateLimitCategory.UPLOADS, new Limit(0, Duration.ofMinutes(1)))))
+		assertThatThrownBy(() -> limiter(Map.of("uploads", new Limit(0, Duration.ofMinutes(1)))))
 			.isInstanceOf(IllegalStateException.class)
 			.hasMessageContaining("uploads");
-		assertThatThrownBy(() -> limiter(Map.of(RateLimitCategory.UPLOADS, new Limit(5, Duration.ZERO))))
+		assertThatThrownBy(() -> limiter(Map.of("uploads", new Limit(5, Duration.ZERO))))
+			.isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
+	@DisplayName("a limit that names no category, and a category nobody declared, are mistakes found at once (ADR 0057)")
+	void unknownNamesAreRefused() {
+		assertThatThrownBy(() -> limiter(Map.of("invitation", new Limit(1, Duration.ofHours(1)))))
+			.isInstanceOf(IllegalStateException.class)
+			.hasMessageContaining("invitation");
+		RateLimiter limiter = limiter(Map.of());
+		assertThatThrownBy(() -> limiter.acquire(new RateLimitCategory("undeclared", 1, Duration.ofHours(1)), ALICE))
 			.isInstanceOf(IllegalStateException.class);
 	}
 
@@ -100,13 +122,13 @@ class RateLimiterTest {
 		StaticListableBeanFactory beans = new StaticListableBeanFactory();
 		beans.addBean("meters", meters);
 		RateLimiter limiter = new RateLimiter(null,
-				new RateLimitProperties(Map.of(RateLimitCategory.INVITATIONS, new Limit(1, Duration.ofHours(1)))),
+				new RateLimitProperties(Map.of("invitations", new Limit(1, Duration.ofHours(1)))), List.of(DECLARED),
 				beans.getBeanProvider(MeterRegistry.class));
 
-		limiter.acquire(RateLimitCategory.INVITATIONS, ALICE);
+		limiter.acquire(INVITATIONS, ALICE);
 		assertThat(meters.find(RateLimiter.REJECTIONS).counter()).as("an allowed request is not counted").isNull();
-		assertThatThrownBy(() -> limiter.acquire(RateLimitCategory.INVITATIONS, ALICE)).isInstanceOf(ApiException.class);
-		assertThatThrownBy(() -> limiter.acquire(RateLimitCategory.INVITATIONS, ALICE)).isInstanceOf(ApiException.class);
+		assertThatThrownBy(() -> limiter.acquire(INVITATIONS, ALICE)).isInstanceOf(ApiException.class);
+		assertThatThrownBy(() -> limiter.acquire(INVITATIONS, ALICE)).isInstanceOf(ApiException.class);
 
 		assertThat(meters.get(RateLimiter.REJECTIONS).tag("category", "invitations").counter().count()).isEqualTo(2.0);
 	}

@@ -20,7 +20,7 @@ import com.kibootia.backend.platform.files.FileCategory.Rendition;
 import com.kibootia.backend.platform.files.FileContent;
 import com.kibootia.backend.platform.files.StoredFileRef;
 import com.kibootia.backend.platform.files.StoredFiles;
-import com.kibootia.backend.platform.ratelimit.RateLimitCategory;
+import com.kibootia.backend.platform.files.UploadRateLimit;
 import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
@@ -82,7 +82,7 @@ public class NoteAttachmentService {
 		StoredFiles storage = storage();
 		Note note = visible(noteId);
 		this.authorization.require(NotesPermissions.UPDATE, note);
-		this.rateLimiter.acquire(RateLimitCategory.UPLOADS);
+		this.rateLimiter.acquire(UploadRateLimit.UPLOADS);
 		StoredFileRef stored = storage.store(CATEGORY, note.ownerId(), content);
 		Optional<NoteStore.AttachmentChange> change = this.notes.replaceAttachment(noteId, stored.id());
 		if (change.isEmpty()) {

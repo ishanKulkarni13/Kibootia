@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.kibootia.backend.access.AccessPermissions;
+import com.kibootia.backend.access.AccessRateLimits;
 import com.kibootia.backend.access.RoleAssignments;
 import com.kibootia.backend.access.RoleSummary;
 import com.kibootia.backend.access.UserAccounts;
@@ -25,13 +26,12 @@ import com.kibootia.backend.audit.AuditEntry;
 import com.kibootia.backend.audit.AuditLog;
 import com.kibootia.backend.platform.authorization.Authorization;
 import com.kibootia.backend.platform.authorization.Grant;
-import com.kibootia.backend.platform.authorization.Reach;
 import com.kibootia.backend.platform.authorization.NoAuthorization;
+import com.kibootia.backend.platform.authorization.Reach;
 import com.kibootia.backend.platform.authorization.RequiresPermission;
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.errors.ApiFieldError;
 import com.kibootia.backend.platform.errors.ProblemCodes;
-import com.kibootia.backend.platform.ratelimit.RateLimitCategory;
 import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
@@ -98,7 +98,7 @@ public class RoleAssignmentService implements RoleAssignments {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(AccessPermissions.ASSIGN_ROLES)
 	public List<RoleSummary> replaceRolesOfUser(UUID userId, Set<UUID> roleIds) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		requireExistingUser(userId);
 		this.administrators.lock();
 		Map<UUID, Role> wanted = rolesById(roleIds);
