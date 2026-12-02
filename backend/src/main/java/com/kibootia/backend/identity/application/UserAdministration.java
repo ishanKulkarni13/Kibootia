@@ -44,10 +44,10 @@ import com.kibootia.backend.platform.ratelimit.RateLimiter;
  * and written in one transaction with the event that brings Keycloak in line, so Kibootia refuses a disabled or deleted
  * user from the next request while Keycloak catches up through the durable event, with retries.
  *
- * <p>Two safeguards: nobody can change their own account here (an administrator who disables themselves has locked
- * themselves out), and the last administrator who can still sign in cannot be disabled or deleted. Those that can
- * remove an administrator run at {@code READ_COMMITTED} so the count behind the second safeguard sees what a concurrent
- * commit changed.
+ * <p>Three safeguards: nobody can change their own account here (an administrator who disables themselves has locked
+ * themselves out); only an administrator can disable, enable, delete, restore or erase an administrator (ADR 0071); and
+ * the last administrator who can still sign in cannot be disabled or deleted. These run at {@code READ_COMMITTED} so
+ * that the checks behind them see what a concurrent commit changed.
  */
 @Service
 public class UserAdministration {
@@ -181,6 +181,7 @@ public class UserAdministration {
 		if (profile.status() == UserProfile.Status.DISABLED) {
 			return details(profile);
 		}
+		this.roleAssignments.requireAdministratorToActOn(id);
 		this.roleAssignments.ensureNotLastAdministrator(id);
 		this.profiles.updateStatus(id, UserProfile.Status.DISABLED);
 		this.auditLog.record(AuditEntry.of("identity.user.disabled", "user", id));
@@ -188,11 +189,12 @@ public class UserAdministration {
 		return details(this.profiles.find(id).orElseThrow());
 	}
 
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.DISABLE_USERS)
 	public UserDetails enable(UUID id) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
 		UserProfile profile = live(id);
+		this.roleAssignments.requireAdministratorToActOn(id);
 		if (profile.status() != UserProfile.Status.DISABLED) {
 			throw ApiException.conflict(NOT_DISABLED, "This user is not disabled.");
 		}
@@ -207,16 +209,18 @@ public class UserAdministration {
 	public void delete(UUID id) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
 		liveOtherThanMe(id);
+		this.roleAssignments.requireAdministratorToActOn(id);
 		this.roleAssignments.ensureNotLastAdministrator(id);
 		this.profiles.softDelete(id);
 		this.auditLog.record(AuditEntry.of("identity.user.deleted", "user", id));
 		changed(id);
 	}
 
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.RESTORE_USERS)
 	public UserDetails restore(UUID id) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.roleAssignments.requireAdministratorToActOn(id);
 		if (!this.profiles.restore(id, this.authorization.currentUserId())) {
 			throw ApiException.notFound(NOT_FOUND, "There is no deleted user with that ID to restore.");
 		}
@@ -230,11 +234,12 @@ public class UserAdministration {
 	 * modules hold are removed by durable handlers, which retry until they succeed. The audit log keeps only the user's
 	 * ID, which shows as "deleted user" from then on.
 	 */
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.ERASE_USERS)
 	public void erase(UUID id) {
 		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
 		UserProfile profile = this.profiles.find(id).orElseThrow(UserAdministration::notFound);
+		this.roleAssignments.requireAdministratorToActOn(id);
 		if (!profile.deleted()) {
 			throw ApiException.conflict(NOT_DELETED, "Delete the user before erasing them.");
 		}
