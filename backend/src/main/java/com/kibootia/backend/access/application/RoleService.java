@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.kibootia.backend.access.AccessPermissions;
+import com.kibootia.backend.access.AccessRateLimits;
 import com.kibootia.backend.access.domain.PermissionRegistry;
 import com.kibootia.backend.audit.AuditEntry;
 import com.kibootia.backend.audit.AuditLog;
@@ -24,7 +25,6 @@ import com.kibootia.backend.platform.authorization.RequiresPermission;
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.errors.ApiFieldError;
 import com.kibootia.backend.platform.errors.ProblemCodes;
-import com.kibootia.backend.platform.ratelimit.RateLimitCategory;
 import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
@@ -108,7 +108,7 @@ public class RoleService {
 	@Transactional
 	@RequiresPermission(AccessPermissions.MANAGE_ROLES)
 	public Role create(NewRole role) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		String name = validName(role.name());
 		Set<Grant> grants = validGrants(role.grants(), Set.of());
 		Grantable.requireHeld(this.authorization, grants);
@@ -125,7 +125,7 @@ public class RoleService {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(AccessPermissions.MANAGE_ROLES)
 	public Role update(UUID id, RoleChanges changes) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		this.administrators.lock();
 		Role current = this.roles.find(id).orElseThrow(RoleService::notFound);
 		if (current.builtIn() == Role.BuiltIn.ADMIN) {
@@ -163,7 +163,7 @@ public class RoleService {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(AccessPermissions.MANAGE_ROLES)
 	public void delete(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		// Locked before the holders are counted, so that nobody can be given the role between the count and the delete.
 		if (!this.roles.lock(id)) {
 			throw notFound();

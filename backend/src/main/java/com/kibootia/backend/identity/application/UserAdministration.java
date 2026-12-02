@@ -22,11 +22,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.kibootia.backend.access.AccessPermissions;
+import com.kibootia.backend.access.AccessRateLimits;
 import com.kibootia.backend.access.RoleAssignments;
 import com.kibootia.backend.access.RoleSummary;
 import com.kibootia.backend.audit.AuditEntry;
 import com.kibootia.backend.audit.AuditLog;
 import com.kibootia.backend.identity.IdentityPermissions;
+import com.kibootia.backend.identity.IdentityRateLimits;
 import com.kibootia.backend.identity.application.UserProfileStore.NewProfile;
 import com.kibootia.backend.identity.application.UserProfileStore.TokenFacts;
 import com.kibootia.backend.identity.application.UserProfileStore.UserFilter;
@@ -36,7 +38,6 @@ import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.errors.ApiFieldError;
 import com.kibootia.backend.platform.errors.ProblemCodes;
 import com.kibootia.backend.platform.events.EventContextFactory;
-import com.kibootia.backend.platform.ratelimit.RateLimitCategory;
 import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
@@ -132,7 +133,7 @@ public class UserAdministration {
 	 */
 	@RequiresPermission(IdentityPermissions.INVITE_USERS)
 	public UserDetails invite(Invitation invitation) {
-		this.rateLimiter.acquire(RateLimitCategory.INVITATIONS);
+		this.rateLimiter.acquire(IdentityRateLimits.INVITATIONS);
 		String email = validEmail(invitation.email());
 		Set<UUID> roleIds = (invitation.roleIds() == null) ? Set.of() : invitation.roleIds();
 		if (!roleIds.isEmpty()) {
@@ -164,7 +165,7 @@ public class UserAdministration {
 	@Transactional
 	@RequiresPermission(IdentityPermissions.INVITE_USERS)
 	public void resendInvitation(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.INVITATIONS);
+		this.rateLimiter.acquire(IdentityRateLimits.INVITATIONS);
 		UserProfile profile = live(id);
 		if (profile.status() != UserProfile.Status.INVITED) {
 			throw ApiException.conflict(NOT_INVITED, "This user has already accepted the invitation.");
@@ -176,7 +177,7 @@ public class UserAdministration {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.DISABLE_USERS)
 	public UserDetails disable(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		UserProfile profile = liveOtherThanMe(id);
 		if (profile.status() == UserProfile.Status.DISABLED) {
 			return details(profile);
@@ -192,7 +193,7 @@ public class UserAdministration {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.DISABLE_USERS)
 	public UserDetails enable(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		UserProfile profile = live(id);
 		this.roleAssignments.requireAdministratorToActOn(id);
 		if (profile.status() != UserProfile.Status.DISABLED) {
@@ -207,7 +208,7 @@ public class UserAdministration {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.DELETE_USERS)
 	public void delete(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		liveOtherThanMe(id);
 		this.roleAssignments.requireAdministratorToActOn(id);
 		this.roleAssignments.ensureNotLastAdministrator(id);
@@ -219,7 +220,7 @@ public class UserAdministration {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.RESTORE_USERS)
 	public UserDetails restore(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		this.roleAssignments.requireAdministratorToActOn(id);
 		if (!this.profiles.restore(id, this.authorization.currentUserId())) {
 			throw ApiException.notFound(NOT_FOUND, "There is no deleted user with that ID to restore.");
@@ -237,7 +238,7 @@ public class UserAdministration {
 	@Transactional(isolation = Isolation.READ_COMMITTED)
 	@RequiresPermission(IdentityPermissions.ERASE_USERS)
 	public void erase(UUID id) {
-		this.rateLimiter.acquire(RateLimitCategory.ADMIN_ACTIONS);
+		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		UserProfile profile = this.profiles.find(id).orElseThrow(UserAdministration::notFound);
 		this.roleAssignments.requireAdministratorToActOn(id);
 		if (!profile.deleted()) {

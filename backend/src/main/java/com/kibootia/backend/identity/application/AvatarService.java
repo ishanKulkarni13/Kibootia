@@ -20,7 +20,7 @@ import com.kibootia.backend.platform.files.FileCategory.Rendition;
 import com.kibootia.backend.platform.files.FileContent;
 import com.kibootia.backend.platform.files.StoredFileRef;
 import com.kibootia.backend.platform.files.StoredFiles;
-import com.kibootia.backend.platform.ratelimit.RateLimitCategory;
+import com.kibootia.backend.platform.files.UploadRateLimit;
 import com.kibootia.backend.platform.ratelimit.RateLimiter;
 
 /**
@@ -76,7 +76,7 @@ public class AvatarService {
 	public void upload(InputStream content) {
 		this.authorization.requireVerified();
 		StoredFiles storage = storage();
-		this.rateLimiter.acquire(RateLimitCategory.UPLOADS);
+		this.rateLimiter.acquire(UploadRateLimit.UPLOADS);
 		UUID me = this.authorization.currentUserId();
 		StoredFileRef stored = storage.store(AVATAR, me, content);
 		discardQuietly(storage, this.profiles.replaceAvatar(me, stored.id()));
