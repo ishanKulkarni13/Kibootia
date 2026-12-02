@@ -11,6 +11,8 @@ COPY frontend frontend
 RUN pnpm --filter kibootia-frontend build
 
 FROM node:24-slim AS runtime
+# Pick up OS security fixes that the upstream base image has not rebuilt for yet (Trivy gate in CI, ADR 0047).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 # The server only needs `node`. Dropping the npm that ships in the base image removes its bundled (and often
 # vulnerable) dependencies from the final image; Trivy gates on them in CI (ADR 0047).
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
