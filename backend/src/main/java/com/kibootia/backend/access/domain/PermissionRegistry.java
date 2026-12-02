@@ -162,6 +162,12 @@ public final class PermissionRegistry {
 		return grant.allows() || grant.reach() instanceof Reach.All;
 	}
 
+	/** Whether a deny grant of the action is ignored for an administrator (ADR 0071). */
+	public boolean isKeptByAdministrators(String name) {
+		Permission permission = this.byName.get(name);
+		return permission != null && permission.keptByAdministrators();
+	}
+
 	/** Whether the action is checked with a record and can be granted for only some records. */
 	public boolean isOnRecord(String name) {
 		Permission permission = this.byName.get(name);
