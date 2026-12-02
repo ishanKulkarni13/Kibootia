@@ -57,6 +57,8 @@ The system supports different levels of administrative authority. Examples: plat
 Applications define the authority and boundaries of their administrative roles. A tenant administrator does not receive platform-level authority automatically. An administrator cannot grant themselves permissions outside their permitted administrative boundary.
 
 > **Owner decision (2026-11-11):** a user may assign only roles whose permissions they hold themselves, as the role editor already requires when it grants permissions to a role. Today role assignment checks only `access.roles.assign` and protects only the administrator role, so a holder of that one permission can take any other existing role ([security review](../../../temp/authorization-security-review.md)). The fix is the first item of milestone 7, with allowed and denied tests.
+>
+> **Since then:** done early, in milestone 5.1. Removing a role is checked the same way, and only an administrator acts on an administrator ([ADR 0071](../../../decisions/0071-protecting-administrators.md), 2026-12-02).
 
 ### AUTH-029 Approval of sensitive changes
 

@@ -58,6 +58,7 @@ On application use-case methods, not controllers, because use cases are also cal
 - `authorization.require(action, record)` after loading a record, with the record implementing `Resource`;
 - `authorization.requireVisible(action, store.find(id), notFound)` for the read that loads a record, which applies the rule for invisible records below;
 - `authorization.requireFilter(action)` for a list, turning the filter into the query.
+- `authorization.requireForSomeRecords(action)` or `canForSomeRecords(action)` when the question really is "for any record at all", for example to show a screen. `require(action)` and `can(action)` without a record are for actions on the collection; for an action on a record they fail as a programming error.
 
 An ArchUnit rule requires every public use-case method to have a check or an explicit `@NoAuthorization("reason")`, and the check must be a direct call ([architecture enforcement](../architecture-enforcement.md)).
 
