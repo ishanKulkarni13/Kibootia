@@ -13,6 +13,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import type { User, UserAction } from "@/features/identity/api";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** One step an administrator takes on a user, behind a confirmation that says what it will do. */
 interface ActionSpec {
@@ -36,7 +37,7 @@ const ACTIONS: readonly ActionSpec[] = [
     title: "Send the invitation again?",
     description: "Keycloak emails them a new link to set their password.",
     confirm: "Send it",
-    permission: "identity.users.invite",
+    permission: PERMISSION.IDENTITY_USERS_INVITE,
     states: ["INVITED"],
   },
   {
@@ -45,7 +46,7 @@ const ACTIONS: readonly ActionSpec[] = [
     title: "Disable this user?",
     description: "They are signed out and refused from their next request. You can enable them again.",
     confirm: "Disable",
-    permission: "identity.users.disable",
+    permission: PERMISSION.IDENTITY_USERS_DISABLE,
     states: ["INVITED", "ACTIVE"],
     notSelf: true,
   },
@@ -55,7 +56,7 @@ const ACTIONS: readonly ActionSpec[] = [
     title: "Enable this user?",
     description: "They can sign in again.",
     confirm: "Enable",
-    permission: "identity.users.disable",
+    permission: PERMISSION.IDENTITY_USERS_DISABLE,
     states: ["DISABLED"],
   },
   {
@@ -64,7 +65,7 @@ const ACTIONS: readonly ActionSpec[] = [
     title: "Delete this user?",
     description: "They are disabled and hidden. You can restore them until they are erased.",
     confirm: "Delete",
-    permission: "identity.users.delete",
+    permission: PERMISSION.IDENTITY_USERS_DELETE,
     destructive: true,
     states: ["INVITED", "ACTIVE", "DISABLED"],
     notSelf: true,
@@ -75,7 +76,7 @@ const ACTIONS: readonly ActionSpec[] = [
     title: "Restore this user?",
     description: "Their account and roles come back as they were.",
     confirm: "Restore",
-    permission: "identity.users.restore",
+    permission: PERMISSION.IDENTITY_USERS_RESTORE,
     states: ["DELETED"],
   },
   {
@@ -85,7 +86,7 @@ const ACTIONS: readonly ActionSpec[] = [
     description:
       "Their account, profile, roles and everything they own are removed and cannot be brought back. The audit log keeps only their ID, shown as a deleted user.",
     confirm: "Erase for good",
-    permission: "identity.users.erase",
+    permission: PERMISSION.IDENTITY_USERS_ERASE,
     destructive: true,
     states: ["DELETED"],
   },

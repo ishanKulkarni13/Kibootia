@@ -194,7 +194,7 @@ if (!dryRun) {
   for (const folder of module.scan) {
     for (const path of walk(abs(folder))) {
       const shown = relative(root, path).split("\\").join("/");
-      if (/\.(java|ts|tsx|properties|sql|json|mjs)$/.test(path) && !path.endsWith("schema.gen.ts") && !(shown in module.allowed)) {
+      if (/\.(java|ts|tsx|properties|sql|json|mjs)$/.test(path) && !/(schema|permissions)\.gen\.ts$/.test(path) && !(shown in module.allowed)) {
         // A comment may name the module; code, paths and configuration may not.
         const code = readFileSync(path, "utf8")
           .split("\n")

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { PermissionsProvider } from "@/features/identity/permissions";
+import { PermissionsProvider } from "@/lib/permissions";
 import type { Me } from "@/lib/api/client";
 
 /**

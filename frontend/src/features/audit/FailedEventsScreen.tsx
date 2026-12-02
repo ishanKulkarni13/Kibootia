@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFailedEvents, useRetryFailedEvent } from "@/features/audit/api";
-import { Can } from "@/features/identity/permissions";
+import { Can } from "@/lib/permissions";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** The part of a class name people recognise: `com.kibootia.backend.notes.NotePurged` is shown as `NotePurged`. */
 function shortName(name: string): string {
@@ -83,7 +84,7 @@ export function FailedEventsScreen() {
                       {event.retriesExhausted ? <Badge variant="destructive">Needs a retry</Badge> : <Badge variant="secondary">Will be retried</Badge>}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Can permission="audit.failed-events.retry">
+                      <Can permission={PERMISSION.AUDIT_FAILED_EVENTS_RETRY}>
                         <Button
                           size="sm"
                           variant="outline"

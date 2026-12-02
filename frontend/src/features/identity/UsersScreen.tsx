@@ -13,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InviteDialog } from "@/features/identity/InviteDialog";
-import { Can, usePermissions } from "@/features/identity/permissions";
+import { Can, usePermissions } from "@/lib/permissions";
 import { UserAvatar } from "@/features/identity/UserAvatar";
 import { useUsers, type UserState } from "@/features/identity/api";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 const STATES: { value: "ALL" | UserState; label: string }[] = [
   { value: "ALL", label: "All users" },
@@ -46,7 +47,7 @@ export function UsersScreen() {
         <h1 id="users-heading" className="text-2xl font-semibold tracking-tight">
           Users
         </h1>
-        <Can permission="identity.users.invite">
+        <Can permission={PERMISSION.IDENTITY_USERS_INVITE}>
           <InviteDialog />
         </Can>
       </div>

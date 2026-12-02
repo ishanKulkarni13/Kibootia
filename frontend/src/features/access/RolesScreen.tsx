@@ -8,7 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRoles } from "@/features/access/api";
-import { Can } from "@/features/identity/permissions";
+import { Can } from "@/lib/permissions";
+import { PERMISSION } from "@/lib/permissions.gen";
 
 /** The list of roles. Needs access.roles.view; creating one needs access.roles.manage. The API enforces both. */
 export function RolesScreen() {
@@ -20,7 +21,7 @@ export function RolesScreen() {
         <h1 id="roles-heading" className="text-2xl font-semibold tracking-tight">
           Roles
         </h1>
-        <Can permission="access.roles.manage">
+        <Can permission={PERMISSION.ACCESS_ROLES_MANAGE}>
           <Link href="/admin/roles/new" className={buttonVariants()}>
             New role
           </Link>
