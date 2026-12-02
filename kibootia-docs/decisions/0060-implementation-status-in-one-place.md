@@ -4,9 +4,9 @@
 - **Module:** platform
 - **Status:** accepted
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-02
 
-> **Implementation:** observed. The ADR change in item 1 is applied on branch `m-5-1` (52 ADRs). The rest is planned.
+> **Implementation:** not applicable (a decision record). What exists, and the CI run that verified it, is in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Context
 
@@ -37,7 +37,7 @@ The documentation standards say that the `Implementation:` line is about the rep
 
 ## Status
 
-accepted on the owner's delegation of 2026-11-25. Item 1 was applied on branch `m-5-1` (CI run 45354022559). The remaining items are delivered with milestone 5.1.
+accepted on the owner's delegation of 2026-11-25. Item 1 was applied on branch `m-5-1` (CI run 45354022559). The remaining items are delivered with milestone 5.1 (2026-12-02): item 2 (banners), item 4 (`check-docs.mjs`), item 5 (`ModularityTest` writes the module documentation) and item 6 (the standards). Item 3 was not done systematically: the BFF session was checked, other documents that relied on ADR banners were not compared one by one.
 
 ## Related
 
