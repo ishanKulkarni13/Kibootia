@@ -1,4 +1,4 @@
-package com.kibootia.backend.identity.application;
+package com.kibootia.backend.identity.application.profile;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -18,8 +18,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.kibootia.backend.access.RoleAssignments;
 import com.kibootia.backend.audit.AuditEntry;
 import com.kibootia.backend.audit.AuditLog;
+import com.kibootia.backend.identity.application.IdentityProperties;
+import com.kibootia.backend.identity.application.IdentityProviderAdmin;
+import com.kibootia.backend.identity.application.UserProfile;
+import com.kibootia.backend.identity.application.UserProfileStore;
 import com.kibootia.backend.identity.application.UserProfileStore.NewProfile;
 import com.kibootia.backend.identity.application.UserProfileStore.TokenFacts;
+import com.kibootia.backend.identity.application.VerificationEmailRequested;
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.errors.ProblemCodes;
 import com.kibootia.backend.platform.events.EventContextFactory;

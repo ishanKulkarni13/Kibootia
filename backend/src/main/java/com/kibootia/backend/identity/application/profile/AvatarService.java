@@ -1,4 +1,4 @@
-package com.kibootia.backend.identity.application;
+package com.kibootia.backend.identity.application.profile;
 
 import java.io.InputStream;
 import java.util.Arrays;
@@ -13,6 +13,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import com.kibootia.backend.identity.IdentityPermissions;
+import com.kibootia.backend.identity.application.UserProfile;
+import com.kibootia.backend.identity.application.UserProfileStore;
 import com.kibootia.backend.platform.authorization.Authorization;
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.files.FileCategory;

@@ -1,4 +1,4 @@
-package com.kibootia.backend.identity.application;
+package com.kibootia.backend.identity.application.profile;
 
 import java.util.List;
 import java.util.Map;
@@ -10,6 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.kibootia.backend.access.RoleAssignments;
 import com.kibootia.backend.identity.IdentityRateLimits;
+import com.kibootia.backend.identity.application.IdentityProviderAdmin;
+import com.kibootia.backend.identity.application.UserProfile;
+import com.kibootia.backend.identity.application.UserProfileStore;
 import com.kibootia.backend.platform.authorization.Authorization;
 import com.kibootia.backend.platform.authorization.NoAuthorization;
 import com.kibootia.backend.platform.authorization.Reach;
