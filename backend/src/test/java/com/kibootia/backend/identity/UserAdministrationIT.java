@@ -245,23 +245,25 @@ class UserAdministrationIT extends AdminApiTest {
 	}
 
 	@Test
-	@DisplayName("the last administrator who can sign in cannot be disabled or deleted, even by someone else")
+	@DisplayName("only an administrator disables an administrator, and the last one who can sign in stays")
 	void lastAdministrator() throws Exception {
 		ensureAdmin();
 		signIn(ALICE);
 		String managers = createRole("User managers", "identity.users.disable", "identity.users.delete");
 		setRoles(ALICE, builtInRoleId("USER"), managers);
 
-		post(user(ALICE), "/api/v1/users/" + ADMIN + "/disable", null).andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("access.last_administrator"));
-		delete(user(ALICE), "/api/v1/users/" + ADMIN).andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("access.last_administrator"));
+		// A user manager is not an administrator, so administrators are out of their reach (ADR 0071).
+		post(user(ALICE), "/api/v1/users/" + ADMIN + "/disable", null).andExpect(status().isForbidden());
+		delete(user(ALICE), "/api/v1/users/" + ADMIN).andExpect(status().isForbidden());
 		get(admin(), "/api/v1/me").andExpect(status().isOk());
 
 		signIn(SECOND_ADMIN);
 		setRoles(SECOND_ADMIN, builtInRoleId("USER"), builtInRoleId("ADMIN"));
-		post(user(ALICE), "/api/v1/users/" + ADMIN + "/disable", null).andExpect(status().isOk());
-		delete(user(ALICE), "/api/v1/users/" + SECOND_ADMIN).andExpect(status().isConflict())
+		post(admin(), "/api/v1/users/" + SECOND_ADMIN + "/disable", null).andExpect(status().isOk());
+
+		// The only administrator left who can sign in cannot give the role up.
+		put(admin(), "/api/v1/users/" + ADMIN + "/roles", "{\"roleIds\":[\"" + builtInRoleId("USER") + "\"]}")
+			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("access.last_administrator"));
 	}
 
