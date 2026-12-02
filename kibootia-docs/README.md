@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-24
+- **Last updated:** 2026-11-30
 
 > **Implementation:** not applicable (index).
 
@@ -29,12 +29,14 @@ Every document says whether it describes a decision, a requirement, a plan, obse
 | [recipes/](recipes/README.md) | Removing or switching off what ships by default, and optional integrations |
 | [operations/](operations/README.md) | Configuration, deployment, monitoring, secrets, threat model |
 | [decisions/](decisions/README.md) | Architecture decision records, the [central ADR index](decisions/INDEX.md) and [open questions](decisions/open-questions.md) |
+| [audits/](audits/README.md) | Dated audits, one folder each: what exists, how good it is, what is wrong |
 
 ## Where to start
 
 - New to the project: [vision](product/vision.md), then [architecture overview](architecture/overview.md).
 - Want to run it and see it work: [start and check](engineering/getting-started/start-and-check.md).
 - Wondering what works today: [implementation status](product/roadmap/implementation-status.md).
+- Want a plain-language picture of the project and its authorization, with the problems found: the newest folder in [audits/](audits/README.md).
 - Wondering how sound the structure is, where data lives and who owns what: the [architecture assessment](architecture/architecture-assessment.md), the [module catalogue](architecture/module-catalogue.md) and the [data inventory](architecture/data/data-inventory.md).
 - Why something is the way it is: [ADR index](decisions/INDEX.md).
 - What is still undecided: [open questions](decisions/open-questions.md).
