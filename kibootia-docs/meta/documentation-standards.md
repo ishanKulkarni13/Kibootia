@@ -80,6 +80,8 @@ Field notes:
 - **Module** is `platform` for project-wide documents and `shared` for glossary-style definitions. A project that documents separate feature modules may use a module name here; Kibootia itself defines none.
 - **Last updated** changes when the meaning of the document changes, not for typo fixes.
 - The `Implementation` line sits directly under the header and may carry a qualification after the value.
+- **An accepted or deprecated ADR carries one fixed line** instead: "not applicable (a decision record). What exists, and the CI run that verified it, is in implementation status", linking to it ([ADR 0060](../decisions/0060-implementation-status-in-one-place.md)).
+- **A banner states a level and links to [implementation status](../product/roadmap/implementation-status.md); it does not cite CI run IDs.** A run is recorded once, there.
 
 **Document status** says how far the *document* has been agreed:
 
@@ -106,7 +108,7 @@ An `accepted` document or ADR can have `Implementation: planned`. Acceptance rec
 
 - **Planned:** use intent wording ("will", "is intended to", "the decision is"). Never use present tense for something not in the repository.
 - **Observed:** state what is present and name the file or path. Say that its behavior is unproven unless a passing test shows otherwise.
-- **Verified:** only when automated tests covering the behavior were run and passed, per the [verification standard](../engineering/testing/verification-standard.md). Name the test or pipeline run. Reading code or running the app by hand does not make something verified.
+- **Verified:** only when automated tests covering the behavior were run and passed, per the [verification standard](../engineering/testing/verification-standard.md). Name the test; the pipeline run is recorded in [implementation status](../product/roadmap/implementation-status.md). Reading code or running the app by hand does not make something verified.
 - When a snapshot was taken without running a build or tests, say so, as [implementation status](../product/roadmap/implementation-status.md) does.
 - Keep owner decisions, observations, inferences, recommendations and open questions distinguishable, as described in [living documentation](living-documentation.md#kinds-of-statements).
 - Never raise a level to make a document look finished. When unsure, use the lower level.
@@ -132,7 +134,7 @@ The checklist of what to re-check when code changes, and how to handle code and 
 - A moved or renamed document: fix every inbound link, update both folders' `README.md`, and search the tree for the old name before finishing.
 - A decision change: follow [section 7](#7-architecture-decision-records). Then update the architecture or operations documents that described the old decision, so no live document describes a superseded choice as current.
 - Changes to these standards are themselves documented: a change that alters a rule others rely on gets an ADR; a clarification does not.
-- Enforcement is by review. No tooling is required. Link checking, Markdown linting or generated indexes may be added later without moving files.
+- `node scripts/check-docs.mjs` (a CI job) checks relative links, the ADR index, the standard header and that each folder's `README.md` links its children. Everything else is enforced by review.
 
 ## 9. Links
 
