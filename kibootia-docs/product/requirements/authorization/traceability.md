@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** this document is the reference for how far each authorization requirement is implemented. First written from commit `4cea34f` on 2026-11-11; the rows touched by milestones 7 and 8 and by the guardrail were revised on 2026-11-25 against CI runs 45354823982, 45384428905 and 45385703846. "Verified" below relies on the CI runs recorded in [implementation status](../../roadmap/implementation-status.md).
+> **Implementation:** this document is the reference for how far each authorization requirement is implemented. First written from commit `4cea34f` on 2026-11-11; the rows touched by milestones 7 and 8 and by the guardrail were revised on 2026-11-25. "Verified" below relies on the CI runs recorded in [implementation status](../../roadmap/implementation-status.md).
 
 Part of the [authorization requirements](README.md). Update a row in the same change that alters the code it describes.
 

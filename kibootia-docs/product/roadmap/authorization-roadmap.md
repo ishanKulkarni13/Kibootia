@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** phases 7 and 8 are built and verified (CI runs 45354823982 and 45384428905, 2026-11-24); phases 9 to 17 are planned. What exists today is in [traceability](../requirements/authorization/traceability.md).
+> **Implementation:** phases 7 and 8 are built and verified; phases 9 to 17 are planned. What exists today is in [traceability](../requirements/authorization/traceability.md). The CI runs are in [implementation status](implementation-status.md).
 
 How the [authorization requirements](../requirements/authorization/README.md) are delivered on top of what milestones 0 to 6 built. The scope is committed by [ADR 0053](../../decisions/0053-adopt-authorization-requirements.md); this document is the order. The owner authorized implementation on 2026-11-24 (milestones 7 and 8) and delegated the remaining acceptances on 2026-11-25.
 

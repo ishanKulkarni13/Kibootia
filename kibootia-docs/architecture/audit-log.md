@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-10
 
-> **Implementation:** writing and purging entries are verified (CI run 42605511477, 2026-11-09). The viewer (`GET /api/v1/audit-entries` and the Audit log screen) and the entries of milestone 3 are verified (CI run 42780048416, 2026-11-10).
+> **Implementation:** writing and purging entries are verified. The viewer (`GET /api/v1/audit-entries` and the Audit log screen) and the entries of milestone 3 are verified. The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 Decision: [ADR 0046](../decisions/0046-audit-log-design.md). Module: `audit` ([ADR 0039](../decisions/0039-spring-modulith-module-boundaries-and-outbox.md)).
 

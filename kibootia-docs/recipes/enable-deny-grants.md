@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
-> **Implementation:** verified (`DenyGrantsIT` starts the application with the switch on; CI run 45384428905, 2026-11-24).
+> **Implementation:** verified (`DenyGrantsIT` starts the application with the switch on). The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Problem
 

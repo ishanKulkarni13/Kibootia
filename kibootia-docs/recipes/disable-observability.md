@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-24
 
-> **Implementation:** verified (CI run 42959703043, 2026-11-11). The `module-removal` rows "observability (switched off)" and "all" set the switch through the environment and run the `startup` group; every integration test also runs with export off.
+> **Implementation:** verified. The `module-removal` rows "observability (switched off)" and "all" set the switch through the environment and run the `startup` group; every integration test also runs with export off. The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Problem
 

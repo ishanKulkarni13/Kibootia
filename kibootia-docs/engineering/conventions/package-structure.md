@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-24
 
-> **Implementation:** verified. The six modules exist with code and are checked by `ModularityTest` and `ArchitectureTest` (CI run 42959703043, 2026-11-11). Each module's allowed dependencies are declared and listed in the [module catalogue](../../architecture/module-catalogue.md).
+> **Implementation:** verified. The six modules exist with code and are checked by `ModularityTest` and `ArchitectureTest`. Each module's allowed dependencies are declared and listed in the [module catalogue](../../architecture/module-catalogue.md). The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0024](../../decisions/0024-package-modules-with-infrastructure-toggles.md), [ADR 0039](../../decisions/0039-spring-modulith-module-boundaries-and-outbox.md), [ADR 0044](../../decisions/0044-authorization-enforcement-conventions.md).
 

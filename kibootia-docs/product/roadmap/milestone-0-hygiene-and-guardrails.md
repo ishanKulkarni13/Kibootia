@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-08
 
-> **Implementation:** complete and verified on 2026-11-08. The pipeline in `.github/workflows/ci.yml` (Temurin 25: Maven `verify` with 13 tests including Testcontainers MySQL, and the gitleaks secret scan) ran green on pull request #2 (run 42477195261) and on `main` after the merge (run 42477240084). The owner rotated the credentials that were committed to git history and installed Renovate, both reported on 2026-11-08. See [implementation status](implementation-status.md).
+> **Implementation:** complete and verified on 2026-11-08. The pipeline in `.github/workflows/ci.yml` (Temurin 25: Maven `verify` with 13 tests including Testcontainers MySQL, and the gitleaks secret scan) ran green on pull request #2 and on `main` after the merge. The owner rotated the credentials that were committed to git history and installed Renovate, both reported on 2026-11-08. See [implementation status](implementation-status.md).
 
 ## Scope
 
