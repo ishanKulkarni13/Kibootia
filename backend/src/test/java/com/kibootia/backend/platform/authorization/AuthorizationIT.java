@@ -397,6 +397,26 @@ class AuthorizationIT {
 	}
 
 	@Test
+	@DisplayName("asking about an action on a record without the record is a programming error, never a yes")
+	void recordActionNeedsTheRecord() {
+		signInAs(ALICE);
+		assertThatThrownBy(() -> inTenant(() -> authorization.can(UPDATE))).isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(() -> inTenant(() -> authorization.decide(UPDATE))).isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(() -> inTenant(() -> {
+			authorization.require(UPDATE);
+			return null;
+		})).isInstanceOf(IllegalStateException.class);
+		// The other question has its own name: whether it is held for any record at all.
+		assertThat(inTenant(() -> authorization.canForSomeRecords(UPDATE))).isTrue();
+		GrantedPermissions.revoke(UPDATE);
+		assertThat(inTenant(() -> authorization.canForSomeRecords(UPDATE))).isFalse();
+		assertThatThrownBy(() -> inTenant(() -> {
+			authorization.requireForSomeRecords(UPDATE);
+			return null;
+		})).isInstanceOf(AccessDeniedException.class);
+	}
+
+	@Test
 	@DisplayName("a module rule narrows what grants allow, even for a holder of a grant reaching every record")
 	void moduleRuleNarrows() {
 		signInAs(ALICE);
