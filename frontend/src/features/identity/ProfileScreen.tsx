@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useRemoveAvatar, useUpdateTheme, useUploadAvatar } from "@/features/identity/api";
 import { AVATAR_TYPES, checkAvatarFile } from "@/features/identity/avatar";
 import { usePermissions } from "@/lib/permissions";
-import { UserAvatar } from "@/features/identity/UserAvatar";
+import { UserAvatar } from "@/components/shell/UserAvatar";
 import type { Me } from "@/lib/api/client";
 
 const THEMES: { value: Me["theme"]; label: string }[] = [

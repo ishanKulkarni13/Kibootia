@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InviteDialog } from "@/features/identity/InviteDialog";
 import { Can, usePermissions } from "@/lib/permissions";
-import { UserAvatar } from "@/features/identity/UserAvatar";
+import { UserAvatar } from "@/components/shell/UserAvatar";
 import { useUsers, type UserState } from "@/features/identity/api";
 import { PERMISSION } from "@/lib/permissions.gen";
 

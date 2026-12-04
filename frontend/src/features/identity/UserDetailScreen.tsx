@@ -11,7 +11,7 @@ import { UserRolesEditor } from "@/features/access/UserRolesEditor";
 import { type UserAction, useUser, useUserAction } from "@/features/identity/api";
 import { usePermissions } from "@/lib/permissions";
 import { UserActions } from "@/features/identity/UserActions";
-import { UserAvatar } from "@/features/identity/UserAvatar";
+import { UserAvatar } from "@/components/shell/UserAvatar";
 import { StateBadge } from "@/features/identity/UsersScreen";
 import { PERMISSION } from "@/lib/permissions.gen";
 

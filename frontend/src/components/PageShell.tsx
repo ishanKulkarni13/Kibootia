@@ -1,7 +1,7 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { PermissionsProvider } from "@/lib/permissions";
-import { ThemeSync } from "@/features/identity/ThemeSync";
-import { UnverifiedBanner } from "@/features/identity/UnverifiedBanner";
+import { ThemeSync } from "@/components/shell/ThemeSync";
+import { UnverifiedBanner } from "@/components/shell/UnverifiedBanner";
 import { getMe } from "@/lib/server-me";
 import { cn } from "@/lib/utils";
 

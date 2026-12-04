@@ -3,7 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { UnverifiedBanner } from "@/features/identity/UnverifiedBanner";
+import { UnverifiedBanner } from "@/components/shell/UnverifiedBanner";
 import { CSRF_HEADER } from "@/lib/csrf";
 
 import { json, problem, renderScreen, stubApi } from "./ui";

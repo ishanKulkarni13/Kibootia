@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { SignOutButton } from "@/components/SignOutButton";
-import { UserAvatar } from "@/features/identity/UserAvatar";
+import { UserAvatar } from "@/components/shell/UserAvatar";
 import type { Me } from "@/lib/api/client";
 import { moduleLinks } from "@/modules";
 import { PERMISSION } from "@/lib/permissions.gen";
