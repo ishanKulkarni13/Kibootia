@@ -1,5 +1,7 @@
 import "server-only";
 
+import { readFileSync } from "node:fs";
+
 /**
  * Server-side settings of the Next.js server (ADR 0026, ADR 0040, ADR 0063). Read when first used, so a missing required
  * value fails the first request with a clear message instead of failing in the middle of a sign-in.
@@ -7,6 +9,9 @@ import "server-only";
  * Keycloak has two addresses: the public one that browsers use and that appears as the token issuer, and an
  * internal one for the server's own calls (the same host when both run on the developer's machine, `keycloak:8080`
  * inside the `apps` Compose profile).
+ *
+ * A secret may be given directly or as a file, as Docker and Vault Agent deliver them (ADR 0032): set
+ * `SESSION_SECRET_FILE` or `KEYCLOAK_WEB_CLIENT_SECRET_FILE` to the file's path instead of the variable itself.
  *
  * Outside production the addresses fall back to the developer's machine. In production (`NODE_ENV=production`) none
  * does: a server that started without `PUBLIC_BASE_URL`, `KEYCLOAK_ISSUER` or `API_BASE_URL` would run quietly against
@@ -60,6 +65,24 @@ function required(env: Env, name: string, hint: string): string {
   return value;
 }
 
+/**
+ * A secret from the variable, or from the file that `<name>_FILE` points to. Both at once is refused: it would not be
+ * clear which one is in use.
+ */
+function secret(env: Env, name: string, hint: string): string {
+  const file = env[`${name}_FILE`];
+  if (!file) return required(env, name, hint);
+  if (env[name]) throw new MissingSettingError(name, `Set ${name} or ${name}_FILE, not both.`);
+  let value: string;
+  try {
+    value = readFileSync(file, "utf8").trim();
+  } catch {
+    throw new MissingSettingError(name, `${name}_FILE points to a file that cannot be read.`);
+  }
+  if (!value) throw new MissingSettingError(name, `${name}_FILE points to an empty file.`);
+  return value;
+}
+
 function stripTrailingSlash(value: string): string {
   return value.replace(/\/+$/, "");
 }
@@ -77,7 +100,7 @@ function whole(env: Env, name: string, otherwise: number, minimum: number): numb
 
 /** The session keys: one, or several separated by commas with the newest first. */
 function sessionKeys(env: Env, hint: string): string[] {
-  const keys = required(env, "SESSION_SECRET", hint)
+  const keys = secret(env, "SESSION_SECRET", hint)
     .split(",")
     .map((key) => key.trim())
     .filter((key) => key !== "");
@@ -112,7 +135,7 @@ export function loadConfig(env: Env = process.env): Config {
     issuer,
     internalIssuer: stripTrailingSlash(env.KEYCLOAK_INTERNAL_ISSUER || issuer),
     clientId: env.KEYCLOAK_WEB_CLIENT_ID || "kibootia-web",
-    clientSecret: required(env, "KEYCLOAK_WEB_CLIENT_SECRET", hint),
+    clientSecret: secret(env, "KEYCLOAK_WEB_CLIENT_SECRET", hint),
     sessionSecret: sessionKeys(env, hint),
     apiBaseUrl: address("API_BASE_URL", "http://localhost:8080"),
     proxyTimeoutMs: whole(env, "API_PROXY_TIMEOUT_MS", 30_000, 1),

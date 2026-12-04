@@ -1,3 +1,7 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { loadConfig, MissingSettingError } from "@/lib/config";
@@ -140,5 +144,38 @@ describe("proxy limits and the content security policy (ADR 0063)", () => {
     ["CSP_MODE", "sometimes"],
   ])("refuses %s=%s", (name, value) => {
     expect(() => loadConfig({ ...valid, [name]: value })).toThrow(new RegExp(name));
+  });
+
+  describe("secrets delivered as files (ADR 0032)", () => {
+    const folder = mkdtempSync(join(tmpdir(), "kibootia-secrets-"));
+    const file = (name: string, content: string): string => {
+      const path = join(folder, name);
+      writeFileSync(path, content);
+      return path;
+    };
+
+    it("reads a secret from the file, without the line break an editor adds", () => {
+      const config = loadConfig({
+        SESSION_SECRET_FILE: file("session", `${"k".repeat(40)}\n`),
+        KEYCLOAK_WEB_CLIENT_SECRET_FILE: file("client", "from-a-file\n"),
+      });
+      expect(config.sessionSecret).toEqual(["k".repeat(40)]);
+      expect(config.clientSecret).toBe("from-a-file");
+    });
+
+    it("refuses a variable and a file together, naming the setting and not the value", () => {
+      const both = { ...valid, KEYCLOAK_WEB_CLIENT_SECRET_FILE: file("both", "from-a-file") };
+      expect(() => loadConfig(both)).toThrow(/KEYCLOAK_WEB_CLIENT_SECRET or KEYCLOAK_WEB_CLIENT_SECRET_FILE/);
+      expect(() => loadConfig(both)).not.toThrow(/from-a-file|client-secret/);
+    });
+
+    it.each([
+      ["missing", join(folder, "nowhere")],
+      ["empty", file("empty", "\n")],
+    ])("refuses a %s file", (_, path) => {
+      expect(() => loadConfig({ SESSION_SECRET: "x".repeat(40), KEYCLOAK_WEB_CLIENT_SECRET_FILE: path })).toThrow(
+        /KEYCLOAK_WEB_CLIENT_SECRET_FILE/,
+      );
+    });
   });
 });

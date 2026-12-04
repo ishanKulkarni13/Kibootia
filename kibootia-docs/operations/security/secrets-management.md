@@ -20,7 +20,7 @@ Decisions: [ADR 0015](../../decisions/0015-vault-for-production-secrets.md) (acc
 
 ## Delivery model
 
-The deployment supplies secrets as environment variables or files. The reference deployment uses Docker secrets or root-only files ([container deployment](../deployment/container-deployment.md)). HashiCorp Vault is the **recommended** store for teams that need rotation and audit, delivered by a Vault Agent; that is a planned recipe in the [technology catalogue](../../technology/README.md), not a requirement. The configuration looks the same locally and in production.
+The deployment supplies secrets as environment variables or files ([how each application reads a file](../configuration/application-configuration.md)). The reference deployment uses Docker secrets or root-only files ([container deployment](../deployment/container-deployment.md)). HashiCorp Vault is the **recommended** store for teams that need rotation and audit, delivered by a Vault Agent; that is a planned recipe in the [technology catalogue](../../technology/README.md), not a requirement. The configuration looks the same locally and in production.
 
 ## Secrets the foundation will have
 
