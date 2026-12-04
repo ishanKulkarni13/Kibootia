@@ -45,7 +45,7 @@ AUTH-017, AUTH-028 (tenant level). Security finding S7. No reference scenario: b
 
 ## 6. Dependencies
 
-**First task:** run the PostgreSQL evaluation of [ADR 0062](../../decisions/0062-reassess-the-application-database-before-multi-tenancy.md) that [ADR 0069](../../decisions/0069-stay-on-mysql-until-multi-tenancy.md) deferred to here, before any table of this milestone is written.
+**First task:** decide how a forgotten tenant condition is made harmless on MySQL. The PostgreSQL evaluation of [ADR 0062](../../decisions/0062-reassess-the-application-database-before-multi-tenancy.md) was run early, on 2026-12-04, and the application stays on MySQL ([ADR 0074](../../decisions/0074-stay-on-mysql-after-evaluating-postgresql.md)).
 
 Milestone 15, because tenant administrators and platform authority are administrator-hierarchy work, and the definition lifecycle must be per tenant from the start.
 

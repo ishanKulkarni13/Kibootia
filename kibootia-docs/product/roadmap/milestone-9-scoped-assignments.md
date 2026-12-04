@@ -8,7 +8,7 @@
 
 > **Implementation:** planned. Nothing of this milestone exists.
 
-A phase of the [authorization roadmap](authorization-roadmap.md). Decision: [ADR 0054](../../decisions/0054-authorization-domain-model.md); an ADR on how scope nodes and their hierarchy are stored and queried is written when the phase starts, using the result of the engine measurement (draft [ADR 0056](../../decisions/0056-authorization-evaluation-engine.md)).
+A phase of the [authorization roadmap](authorization-roadmap.md). Decision: [ADR 0054](../../decisions/0054-authorization-domain-model.md); an ADR on how scope nodes and their hierarchy are stored and queried is written when the phase starts, using the result of the engine measurement ([ADR 0056](../../decisions/0056-authorization-evaluation-engine.md)).
 
 ## 1. Objective
 
@@ -47,7 +47,7 @@ AUTH-004, AUTH-007, AUTH-008, AUTH-016 (records in several scopes), AUTH-021, AU
 
 ## 6. Dependencies
 
-Milestone 8. The engine measurement must be finished and draft ADR 0056 accepted or replaced, because this is where hierarchy queries are first written.
+Milestone 8. The engine measurement is finished and ADR 0056 accepted (2026-12-04); its query shapes are in the [engine measurement](../../architecture/identity/engine-measurement.md).
 
 ## 7. Database changes and migration strategy
 

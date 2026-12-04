@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** not applicable (index).
 
@@ -40,7 +40,7 @@ Accepted does not mean implemented: see [implementation status](../product/roadm
 | 0024 | Package modules with infrastructure toggles | platform | accepted (extended by 0039) | 2026-10-28 | [0024](0024-package-modules-with-infrastructure-toggles.md) |
 | 0025 | Identity in Keycloak, authorization data in Kibootia | platform | accepted (extended by 0041, 0044) | 2026-10-28 | [0025](0025-identity-and-authorization-data-split.md) |
 | 0026 | Next.js as backend-for-frontend with an encrypted cookie session | platform | accepted (extended by 0042) | 2026-10-28 | [0026](0026-nextjs-bff-session.md) |
-| 0027 | Central authorization decision point; OPA as a recipe | platform | accepted (extended by 0044) | 2026-10-28 | [0027](0027-central-authorization-decision-point.md) |
+| 0027 | Central authorization decision point; OPA as a recipe | platform | accepted (extended by 0044; partly superseded by 0056) | 2026-10-28 | [0027](0027-central-authorization-decision-point.md) |
 | 0028 | Tenant-ready schema | platform | accepted | 2026-10-28 | [0028](0028-tenant-ready-schema.md) |
 | 0029 | S3 API object storage contract, RustFS locally | platform | accepted (extended by 0041, 0051) | 2026-10-28 | [0029](0029-s3-object-storage-contract.md) |
 | 0030 | OTLP telemetry with a local Grafana LGTM container | platform | accepted | 2026-10-28 | [0030](0030-otlp-telemetry-and-local-lgtm.md) |
@@ -69,7 +69,7 @@ Accepted does not mean implemented: see [implementation status](../product/roadm
 | 0053 | Adopt the authorization requirements as committed scope | platform | accepted (supersedes 0009) | 2026-11-11 | [0053](0053-adopt-authorization-requirements.md) |
 | 0054 | Authorization domain model | platform | accepted | 2026-11-11 | [0054](0054-authorization-domain-model.md) |
 | 0055 | Authorization decision contract, version 2 | platform | accepted | 2026-11-11 | [0055](0055-authorization-decision-contract.md) |
-| 0056 | Authorization evaluation engine | platform | draft | 2026-11-11 | [0056](0056-authorization-evaluation-engine.md) |
+| 0056 | Authorization evaluation engine | platform | accepted | 2026-12-04 | [0056](0056-authorization-evaluation-engine.md) |
 | 0057 | Consumer-owned ports and declared module dependencies | platform | accepted | 2026-11-24 | [0057](0057-consumer-owned-ports-and-declared-module-dependencies.md) |
 | 0058 | No external call inside a database transaction | platform | accepted | 2026-11-24 | [0058](0058-no-external-call-inside-a-database-transaction.md) |
 | 0059 | Data integrity in the database | platform | accepted | 2026-11-24 | [0059](0059-data-integrity-in-the-database.md) |
@@ -82,8 +82,9 @@ Accepted does not mean implemented: see [implementation status](../product/roadm
 | 0066 | Open Policy Agent as a narrowing guardrail | platform | accepted | 2026-11-24 | [0066](0066-opa-as-a-narrowing-guardrail.md) |
 | 0067 | Actions only the system performs | platform | accepted | 2026-11-25 | [0067](0067-actions-only-the-system-performs.md) |
 | 0068 | Apache License 2.0 | platform | accepted | 2026-11-25 | [0068](0068-apache-2-0-licence.md) |
-| 0069 | Stay on MySQL until live multi-tenancy | platform | accepted | 2026-11-25 | [0069](0069-stay-on-mysql-until-multi-tenancy.md) |
+| 0069 | Stay on MySQL until live multi-tenancy | platform | deprecated (superseded by 0074) | 2026-11-25 | [0069](0069-stay-on-mysql-until-multi-tenancy.md) |
 | 0070 | Dated audit folders | platform | accepted | 2026-11-30 | [0070](0070-dated-audit-folders.md) |
 | 0071 | Protecting administrators; taking away is checked like giving | platform | accepted | 2026-12-02 | [0071](0071-protecting-administrators.md) |
+| 0074 | Stay on MySQL after evaluating PostgreSQL | platform | accepted | 2026-12-04 | [0074](0074-stay-on-mysql-after-evaluating-postgresql.md) |
 
 Module-scoped ADRs will be listed here too once modules exist.

@@ -84,6 +84,7 @@ One additive change in the `access` migration folder: a link between a grant and
 3. No condition reads a value from the request body (a test or an architecture rule shows it).
 4. With the switch off, the tests of the previous phases pass.
 5. All of the above pass in CI.
+6. A list limited by a per-person amount returns one page with its total from 100,000 records in under 150 ms (95th percentile). The measurement before milestone 9 missed this for people who see much and showed a query shape that meets it ([engine measurement](../../architecture/identity/engine-measurement.md)).
 
 ## 12. Rollback and recovery
 

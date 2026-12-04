@@ -2,10 +2,12 @@
 
 - **Type:** adr
 - **Module:** platform
-- **Status:** accepted
+- **Status:** deprecated
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-11-25
 
+> **Superseded** by [ADR 0074](0074-stay-on-mysql-after-evaluating-postgresql.md) on 2026-12-04.
+>
 > **Implementation:** not applicable (a decision record). The scan it rests on can be repeated with the commands in the Context.
 
 ## Context
