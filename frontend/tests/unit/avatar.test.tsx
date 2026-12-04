@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AVATAR_MAX_BYTES, checkAvatarFile } from "@/features/identity/avatar";
 import { ProfileScreen } from "@/features/identity/ProfileScreen";
-import { avatarUrl, initials, UserAvatar } from "@/features/identity/UserAvatar";
+import { avatarUrl, initials, UserAvatar } from "@/components/shell/UserAvatar";
 import { CSRF_HEADER } from "@/lib/csrf";
 
 import { json, meWith, problem, renderScreen, stubApi } from "./ui";
