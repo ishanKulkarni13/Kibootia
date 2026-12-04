@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** the entries for milestones 1 and 2 are verified or observed as their rows in [implementation status](../../product/roadmap/implementation-status.md) say; the entries added for milestone 3 (marked below) are verified; the entries marked milestone 4 are verified. Entries for later milestones are intended mitigations only.
 
@@ -70,7 +70,21 @@ flowchart LR
 | Operations | Keycloak admin console attacked from the internet | Blocked at the proxy; reached only through an SSH tunnel | [0045](../../decisions/0045-keycloak-operations.md) |
 | Operations | OpenTofu state leaks secrets | State stored privately and encrypted (S3 bucket) or as a root-only file; never committed | [0045](../../decisions/0045-keycloak-operations.md) |
 | Data | Personal data retained in the audit log after erasure | Audit entries reference people by ID only | [0046](../../decisions/0046-audit-log-design.md) |
+| Authorization | A decision is made on a record nobody passed, or on a type and not a record (milestone 7) | One contract: a check of an action on a record without the record throws; lists are filtered in the query by the same rules; a rule that fails refuses | [0055](../../decisions/0055-authorization-decision-contract.md) |
+| Authorization | A deny or an added rule widens access, or a switch left off changes what stored data means (milestones 7 and 8) | A rule can only refuse; with deny grants off a stored deny is ignored only where that cannot widen what was allowed before the switch existed; grants that fit no declaration are ignored | [0054](../../decisions/0054-authorization-domain-model.md), [0065](../../decisions/0065-milestone-8-implementation-decisions.md) |
+| Policy engine | The external policy is edited, unreachable or answers wrongly | It is asked only to refuse, for the listed actions; no answer means refused; its files are mounted read-only | [0066](../../decisions/0066-opa-as-a-narrowing-guardrail.md) |
+| Authorization | An action meant for jobs only is given to a person | Declared system-only: not offered in the role editor and refused in a grant | [0067](../../decisions/0067-actions-only-the-system-performs.md) |
+| Events | An event is lost, handled twice or carries more than its consumer may see | Recorded in the same transaction and retried; handlers repeat safely; events are versioned and carry identifiers | [0031](../../decisions/0031-transactional-outbox-and-locked-jobs.md), [0059](../../decisions/0059-data-integrity-in-the-database.md) |
+| Data | Rows refer to records that no longer exist, or concurrent changes leave a rule broken | Foreign keys inside a module; the administrator and role rows are locked while assignments change | [0058](../../decisions/0058-no-external-call-inside-a-database-transaction.md) |
+| Supply chain | A dependency, action or base image brings in malicious or vulnerable code | Dependencies pinned and audited, image scanning with a fixed-version gate, actions pinned by commit, CodeQL, secret scanning, a bill of materials per image. Dependency review needs the repository's dependency graph, which is off | [0061](../../decisions/0061-ci-quality-and-supply-chain-gates.md) |
+| Deployment | Something not meant to be public is reachable (milestone 6) | Only ports 80 and 443; the proxy passes on listed paths only; the rehearsal tries the admin console, the master realm and encoded paths from outside | [0072](../../decisions/0072-milestone-6-implementation-decisions.md) |
+| Deployment | A production installation runs on development settings | `KIBOOTIA_ENVIRONMENT=production` refuses to start on them. An installation that does not set it is not protected | [0072](../../decisions/0072-milestone-6-implementation-decisions.md) |
+| Deployment | Secrets are read from images, environment listings or logs | Secrets are files mounted into the containers that need them; the rehearsal searches the logs for every value. Keycloak reads two of them through its environment | [0032](../../decisions/0032-secrets-from-environment-and-files.md) |
+| Deployment | The proxy is taken over | No access to the Docker socket; routes from a read-only file | [0072](../../decisions/0072-milestone-6-implementation-decisions.md) |
+| Backups | A backup is read or altered | Written readable by its owner only; **not encrypted or signed**: that is the operator's step before it leaves the server. Secret files are not in it | [container deployment](../deployment/container-deployment.md) |
+| Sessions | A copied session cookie works until it expires | Short token lifetimes; a disabled user is refused at once by the backend; ending one session needs a [server-side store](../../recipes/server-side-sessions.md), which is not built | [0063](../../decisions/0063-bff-and-edge-hardening.md) |
+| Telemetry | The production telemetry backend exposes data | None ships; the [recipe](../../recipes/telemetry-backend.md) keeps credentials in a collector and ports private | [0030](../../decisions/0030-otlp-telemetry-and-local-lgtm.md) |
 
 ## Not yet covered
 
-Supply-chain risks beyond dependency and image scanning, backup confidentiality, and the production telemetry backend. They are added with the milestone that introduces them ([milestone 6](../../product/roadmap/milestone-6-production-readiness.md)).
+Signed images and releases, hardening of the server itself, and denial of service beyond the request limits. No independent security review has been done.

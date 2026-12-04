@@ -23,7 +23,7 @@ Decision: [ADR 0012](../../decisions/0012-flyway-managed-schema-evolution.md).
 - **Released migrations are never edited.**
 - **Forward only:** undoing a change means writing a new migration.
 - **Expand, then contract:** a destructive change is split across releases so the running application keeps working during a deployment.
-- **When they run:** at startup locally. In the reference deployment a separate one-shot step runs them and must succeed before the application starts, which stays safe with several instances ([ADR 0037](../../decisions/0037-single-server-compose-reference-deployment.md)).
+- **When they run:** at startup locally. In the reference deployment a separate one-shot step (the application's image run with `migrate`) runs them and must succeed before the application starts, with migrations off in the application itself, which stays safe with several instances ([ADR 0037](../../decisions/0037-single-server-compose-reference-deployment.md)).
 - **Seed data and reset:** demo data lives in a location loaded only in the local profile. A documented command wipes local volumes and seeds again. Production refuses to start with seed data enabled.
 
 ## Testing

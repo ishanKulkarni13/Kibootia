@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-11
+- **Last updated:** 2026-12-04
 
 > **Implementation:** not applicable (index).
 
@@ -17,5 +17,12 @@ Task-oriented guides for things a fork does on purpose: remove or switch off wha
 | [disable-observability.md](disable-observability.md) | Starts the application with telemetry export off | `module-removal`, row "observability (switched off)" |
 | [enable-deny-grants.md](enable-deny-grants.md) | Lets roles take an action away whatever other roles give | `DenyGrantsIT` in the backend job |
 | [enable-opa-guardrails.md](enable-opa-guardrails.md) | Adds an Open Policy Agent policy that can refuse chosen actions above roles | `OpaGuardrailIT` in the backend job; the policy in the `policy` job |
+| [keycloak-smtp.md](keycloak-smtp.md) | Sends invitations and verification mail through a mail provider | `deploy-smoke`, with a mail catcher; provider sign-in not verified |
+| [vault-agent.md](vault-agent.md) | Renders the secret files from Vault | none: documented, not verified |
+| [seaweedfs.md](seaweedfs.md) | Replaces the object store with SeaweedFS | none: documented, not verified |
+| [malware-scanning.md](malware-scanning.md) | Scans uploads with ClamAV through the inspection hook | none: documented, not verified |
+| [telemetry-backend.md](telemetry-backend.md) | Sends traces, metrics and logs to a production backend | none: documented, not verified |
+| [server-side-sessions.md](server-side-sessions.md) | Keeps sessions in a store, so that one can be ended at once | none: documented, not built |
+| [rabbitmq.md](rabbitmq.md) | Publishes domain events to a broker | none: documented, not verified |
 
-The row "notes, files and observability (all)" runs the three together.
+The row "notes, files and observability (all)" runs the three removal switches together. The policy-engine recipe of milestone 6 is [enable-opa-guardrails.md](enable-opa-guardrails.md).

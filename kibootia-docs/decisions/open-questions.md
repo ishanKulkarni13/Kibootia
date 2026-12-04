@@ -20,6 +20,8 @@ Resolved on 2026-12-02 and removed: OQ-92 (removing is checked like assigning, a
 
 Resolved on 2026-11-25 and removed, on the owner's delegation of that day (OQ-48: Kibootia is licensed under Apache-2.0, [0068](0068-apache-2-0-licence.md); OQ-90: the application stays on MySQL and the evaluation is run before milestone 16, [0069](0069-stay-on-mysql-until-multi-tenancy.md); the owner asked that nothing wait on them; each follows the reviewer's recommendation): OQ-81, OQ-82 and OQ-83 (ADRs [0053](0053-adopt-authorization-requirements.md), [0054](0054-authorization-domain-model.md) and [0055](0055-authorization-decision-contract.md) are accepted; 0053 supersedes [0009](0009-role-based-authorization-first.md)); OQ-85 and OQ-89 (the order is 5.1, then 6, then 9: milestones 7 and 8 are built, and the first release tag should carry the new contract and stored model); OQ-88 ("SDK" in AUTH-037 means the in-repository Java contract and the OpenAPI-described administration API); OQ-67 (answered by [0064](0064-milestone-7-implementation-decisions.md): principal, action, resource reference, outcome, reason code and trace ID, no attribute values); OQ-44, OQ-45 and OQ-46 (the checks passed in CI: runs 42959703043, 42589726681 and 42589726681).
 
+Resolved on 2026-12-04 on the owner's delegation and removed: OQ-36 (any provider's SMTP, with STARTTLS or TLS and a password; [recipe](../recipes/keycloak-smtp.md)) and OQ-47 (not checked against a real S3 service, so the reference deployment keeps OpenTofu's state in a volume only root can read, the fallback of ADR 0045; [0072](0072-milestone-6-implementation-decisions.md)).
+
 Resolved on 2026-11-24 and removed: OQ-86 (the 31 end-to-end tests of milestone 5 passed in CI run 45354022559 on pull request #10, after three defects they found were fixed) and OQ-87 (403 when the caller holds no grant for the action, decided before the record is read; 404 alike for a missing record and one out of reach; draft [0064](0064-milestone-7-implementation-decisions.md)).
 
 Resolved on 2026-11-11 and removed: OQ-37 (the owner kept the name "Notes" for the example feature; [0052](0052-milestone-5-implementation-decisions.md)).
@@ -38,13 +40,11 @@ Each check runs in the milestone that first needs it. A failed check leads to th
 
 | ID | Check | Milestone | Fallback | Decision it gates |
 |---|---|---|---|---|
-| OQ-47 | OpenTofu's native state locking works on the production S3 service recommended in the reference deployment | 6 | Root-only state file on the server | [ADR 0045](0045-keycloak-operations.md) |
 
 ## Undecided
 
 | ID | Question | Blocks |
 |---|---|---|
-| OQ-36 | Production SMTP settings for Keycloak (any provider; the backend sends no mail, [ADR 0041](0041-user-lifecycle-and-account-model.md)) | [Milestone 6](../product/roadmap/milestone-6-production-readiness.md) documentation only |
 
 ## Authorization: decisions awaiting the owner
 
