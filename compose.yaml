@@ -76,10 +76,11 @@ services:
       keycloak-db:
         condition: service_healthy
     healthcheck:
-      # The image has no curl; probe the management port (9000) with bash.
+      # The image has no curl; probe the management port (9000) with bash. The status line decides: a reply that is
+      # not ready also contains checks that are "UP".
       test:
         - "CMD-SHELL"
-        - "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"status\": \"UP\"' <&3"
+        - "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '^HTTP/1.1 200' <&3"
       interval: 10s
       timeout: 5s
       retries: 30
