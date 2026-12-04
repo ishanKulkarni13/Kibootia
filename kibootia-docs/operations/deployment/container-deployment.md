@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-04
 
-> **Implementation:** observed. The reference deployment is in `deploy/`; the CI job "Deployment rehearsal" starts it from nothing, uses it, backs it up and restores it. No installation on a real server, with a public domain, a public certificate authority or a real mail provider, has been tried. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
+> **Implementation:** verified on the CI runner. The reference deployment is in `deploy/`; the CI job "Deployment rehearsal" starts it from nothing, uses it, backs it up and restores it. No installation on a real server, with a public domain, a public certificate authority or a real mail provider, has been tried. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0037](../../decisions/0037-single-server-compose-reference-deployment.md), [ADR 0045](../../decisions/0045-keycloak-operations.md), [ADR 0072](../../decisions/0072-milestone-6-implementation-decisions.md).
 

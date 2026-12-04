@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-04
 
-> **Implementation:** observed (local targeted tests); the deployment rehearsal runs in CI, see [implementation status](../product/roadmap/implementation-status.md).
+> **Implementation:** verified on the CI runner for the deployment; the CI run is in [implementation status](../product/roadmap/implementation-status.md).
 
 Accepted on the owner's delegation of 2026-12-02.
 

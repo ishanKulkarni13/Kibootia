@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** the container route below (`pnpm apps:up`) was run on a Windows machine on 2026-11-10 from freshly reset volumes, and the checks in section 4 passed there and in CI. The host route (`pnpm dev`) was last run for milestone 1 and is not re-run for milestone 3. Not run on macOS or Linux. The photo checks (steps 16 to 18) describe milestone 4. Their automated counterpart, the avatar end-to-end story, passed against the full stack in CI; nobody has walked through the steps by hand yet. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
@@ -14,7 +14,7 @@ Configure and start every part of Kibootia, know what it does today and what it 
 
 ## What exists today
 
-Milestones 0 to 5 are built ([roadmap](../../product/roadmap/README.md), [implementation status](../../product/roadmap/implementation-status.md)).
+Milestones 0 to 8 are built ([roadmap](../../product/roadmap/README.md), [implementation status](../../product/roadmap/implementation-status.md)).
 
 | Area | What you can do or see | Built in |
 |---|---|---|
@@ -37,7 +37,7 @@ Milestones 0 to 5 are built ([roadmap](../../product/roadmap/README.md), [implem
 
 - Files other than avatars: the storage module is generic, but only the avatar uses it so far. An administrator cannot remove someone else's photo.
 - Several pictures per note, other kinds of files (documents), and names instead of short IDs for the writers in the notes list.
-- The production deployment, the production start-up guards and the first release ([milestone 6](../../product/roadmap/milestone-6-production-readiness.md)).
+- A trial of the [reference deployment](../../operations/deployment/container-deployment.md) on a real server, with a public certificate and a real mail provider.
 - Changing your name, email or password inside Kibootia: those stay in Keycloak's account console, which the profile page links to.
 
 ## 1. Prerequisites
