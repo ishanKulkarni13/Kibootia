@@ -112,26 +112,26 @@ try {
     "kibootia_retention_removed_total",
     "kibootia_retention_failures_total",
   ];
-  // Metrics are exported once a minute.
+  // Metrics are exported once a minute, and a panel that shows a rate or an increase needs two exports of a counter: one
+  // that has only just appeared is present while its panel is still empty. So both are waited for together.
   let missing = wanted;
-  for (let attempt = 0; attempt < 18 && missing.length > 0; attempt += 1) {
+  let panels = [];
+  const empty = () => panels.filter((panel) => panel.status !== "success" || panel.count === 0);
+  for (let attempt = 0; attempt < 24 && (attempt === 0 || missing.length > 0 || empty().length > 0); attempt += 1) {
     await sleep(10);
     missing = wanted.filter((name) => !(series(name).data?.result?.length > 0));
+    panels = dashboard.panels.map((panel) => {
+      const answer = series(panel.targets[0].expr);
+      return { title: panel.title, status: answer.status, count: answer.data?.result?.length ?? 0 };
+    });
   }
   for (const name of wanted) console.log(`${missing.includes(name) ? "MISSING" : "present"}  ${name}`);
-
-  let broken = 0;
-  for (const panel of dashboard.panels) {
-    const answer = series(panel.targets[0].expr);
-    const count = answer.data?.result?.length ?? 0;
-    console.log(`${panel.title}: ${answer.status}, ${count} series`);
-    if (answer.status !== "success" || count === 0) broken += 1;
-  }
+  for (const panel of panels) console.log(`${panel.title}: ${panel.status}, ${panel.count} series`);
 
   const loaded = JSON.parse(inTelemetry("http://localhost:3000/api/search?query=Kibootia"));
   console.log(`Grafana dashboards: ${loaded.map((entry) => entry.title).join(", ") || "none"}`);
 
-  if (missing.length > 0 || broken > 0 || !loaded.some((entry) => entry.uid === dashboard.uid)) {
+  if (missing.length > 0 || empty().length > 0 || !loaded.some((entry) => entry.uid === dashboard.uid)) {
     console.error("Not every metric reaches the dashboard.");
     process.exitCode = 1;
   }
