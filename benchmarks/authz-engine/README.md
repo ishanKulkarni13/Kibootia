@@ -11,7 +11,7 @@ The rules and the brute-force answers they are checked against are in `src/main/
 
 | Build | How a check and a list are answered |
 |---|---|
-| MySQL 8.4 | Conditions in SQL, in three shapes (`exists`, `candidates`, `precomputed`) |
+| MySQL 8.4 | Conditions in SQL, in four shapes (`exists`, `candidates`, `precomputed`, `adaptive`) |
 | PostgreSQL 17 | The same, and again with row-level security |
 | OpenFGA | Relationship tuples; `batch-check` and `list-objects` |
 | Cerbos | Rules in YAML; the application sends the attributes, and turns the query plan into SQL |
