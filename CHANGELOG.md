@@ -7,6 +7,24 @@ the version) and **Security** (what was found or fixed). Commits follow Conventi
 
 ## [Unreleased]
 
+### Added
+
+- Roles at parts of the organization (milestone 9, [ADR 0073](kibootia-docs/decisions/0073-scope-nodes-and-scoped-assignments.md)):
+  applications declare kinds of place, places form a tree per organization, and an assignment names a user, a role and a
+  place, with an optional start, end and suspension. Lists are filtered by place inside the database. Switched off by
+  default (`kibootia.access.scopes-enabled`, [recipe](kibootia-docs/recipes/enable-scoped-assignments.md)).
+- Screens for places and assignments, and an explanation of why a user may or may not do something at a place.
+
+### Upgrade
+
+- New migration in `access`: existing role assignments become assignments for the whole organization, with no end. What
+  anyone may do does not change.
+- A module's `PermissionProvider` may now declare `scopeTypes()`; `ResourceRef` carries the places of a record, and a
+  list condition can be built with `ScopeConditions`. `AccessFilter` has new alternatives: code that turns a filter into
+  a query must handle them, and `ownerOnly()` refuses the ones it does not know.
+- **Before going back to 0.1.0, remove every role given at a place.** The older version would read it as a role for the
+  whole organization.
+
 ## [0.1.0] - 2026-12-04
 
 The first release.
