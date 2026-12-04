@@ -1,6 +1,7 @@
 # The routes of the reference deployment. What is not listed here is not reachable: of Keycloak only the Kibootia realm's
 # pages and their static files are passed on, so the admin console, the master realm and every management address answer
-# 404 from outside. Traefik fills in the {{ ... }} values from its environment.
+# 404 from outside. Traefik fills in the values in double braces from its environment, comments included,
+# so no comment here may contain a pair of them.
 http:
   routers:
     app:
