@@ -1,0 +1,7 @@
+# Added to compose.production.yaml by run.sh only: a mail catcher in place of the mail provider. Never use this on a
+# real server.
+services:
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:8025:8025"
