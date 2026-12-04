@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.kibootia.backend.notes.application.NoteAttachmentService;
 import com.kibootia.backend.notes.application.NoteAttachmentSize;
 import com.kibootia.backend.platform.errors.ApiException;
+import com.kibootia.backend.platform.files.FileView;
 
 /**
  * The picture of a note, a sub-resource of the note (ADR 0029, ADR 0043). Uploads and downloads stream browser, Next.js
@@ -65,14 +66,14 @@ class NoteAttachmentsController {
 	ResponseEntity<InputStreamResource> view(@PathVariable UUID id,
 			@RequestParam(defaultValue = "PREVIEW") NoteAttachmentSize size,
 			@RequestHeader(name = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
-		NoteAttachmentService.View view = this.attachments.view(id, size, ifNoneMatch)
+		FileView view = this.attachments.view(id, size, ifNoneMatch)
 			.orElseThrow(() -> ApiException.notFound(NoteAttachmentService.NOT_FOUND, "This note has no picture."));
 		return switch (view) {
-			case NoteAttachmentService.NotModified notModified -> ResponseEntity.status(HttpStatus.NOT_MODIFIED)
+			case FileView.NotModified notModified -> ResponseEntity.status(HttpStatus.NOT_MODIFIED)
 				.eTag(notModified.etag())
 				.cacheControl(CacheControl.noCache().cachePrivate())
 				.build();
-			case NoteAttachmentService.Image image -> ResponseEntity.ok()
+			case FileView.Image image -> ResponseEntity.ok()
 				.contentType(MediaType.IMAGE_PNG)
 				.contentLength(image.content().length())
 				.eTag(image.etag())

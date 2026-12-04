@@ -56,7 +56,7 @@ One folder per module, `src/main/resources/db/migration/<module>/`, files named 
 
 ### 6. A file (optional)
 
-Declare a `FileCategory` (`NoteAttachmentService.CATEGORY`: a name, a size limit and the renditions), get `StoredFiles` through an `ObjectProvider` so the feature works with the files module off, authorize first, then call `store`, and keep the returned ID in your own table with no foreign key. Spend the upload allowance (`UploadRateLimit.UPLOADS`) *after* the permission check. Do not call storage inside a database transaction: store first, then switch the reference in a short transaction, then discard the old file.
+Declare a `FileCategory` (`NoteAttachmentService.CATEGORY`: a name, a size limit and the renditions), get `StoredFiles` through an `ObjectProvider` so the feature works with the files module off, authorize first, then call `store`, and keep the returned ID in your own table with no foreign key. `Attachments` has what every such feature does the same way: asking for the storage, hiding a replaced file, and serving a file with an entity tag. Spend the upload allowance (`UploadRateLimit.UPLOADS`) *after* the permission check. Do not call storage inside a database transaction: store first, then switch the reference in a short transaction, then discard the old file.
 
 Decide what a delete does to the file. Notes keeps it hidden with the note, so a restore brings it back, and removes it when the note is purged. The files module erases every file a user *owns* when the user is erased, so give the file to the record's owner, not to whoever uploaded it.
 
