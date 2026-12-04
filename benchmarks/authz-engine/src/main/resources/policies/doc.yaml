@@ -1,0 +1,43 @@
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: default
+  resource: doc
+  rules:
+    - actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles: ["user"]
+      condition:
+        match:
+          any:
+            of:
+              - expr: R.attr.author == P.id
+              - expr: P.id in R.attr.reviewers
+              - expr: R.attr.authorManager == P.id
+              - expr: hasIntersection(R.attr.scopes, P.attr.headDepts)
+    - actions: ["reject"]
+      effect: EFFECT_ALLOW
+      roles: ["user"]
+      condition:
+        match:
+          expr: P.id in R.attr.reviewers
+    - actions: ["approve_as_manager"]
+      effect: EFFECT_ALLOW
+      roles: ["user"]
+      condition:
+        match:
+          expr: R.attr.authorManager == P.id
+    - actions: ["approve"]
+      effect: EFFECT_ALLOW
+      roles: ["user"]
+      condition:
+        match:
+          all:
+            of:
+              - expr: hasIntersection(R.attr.scopes, P.attr.headDepts)
+              - expr: R.attr.amount <= P.attr.limit
+    - actions: ["view", "reject", "approve_as_manager", "approve"]
+      effect: EFFECT_DENY
+      roles: ["user"]
+      condition:
+        match:
+          expr: hasIntersection(R.attr.allScopes, P.attr.deniedDepts)
