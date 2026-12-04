@@ -160,6 +160,27 @@ class ScopesIT extends AdminApiTest {
 	}
 
 	@Test
+	@DisplayName("a role held higher up is not handed on where it does not reach: cut off, or a kind that stops short")
+	void nothingBeyondOnesOwnReach() throws Exception {
+		String assigner = createRole("Assigner", "access.roles.assign", ScopeFixtures.VIEW);
+		setRoles(BOB, builtInRoleId("USER"), assigner);
+		assign(user(BOB), ALICE, this.reader, this.physics).andExpect(status().isCreated());
+		assign(user(BOB), ALICE, this.reader, this.archive).andExpect(status().isForbidden());
+		assign(user(BOB), BOB, this.reader, this.archive).andExpect(status().isForbidden());
+
+		String division = node(admin(), null, ScopeFixtures.PROJECT, "Division", true);
+		String batch = node(admin(), division, ScopeFixtures.PROJECT, "Batch", true);
+		signIn(CAROL);
+		assign(admin(), CAROL, assigner, division).andExpect(status().isCreated());
+		assign(user(CAROL), ALICE, this.reader, division).andExpect(status().isCreated());
+		assign(user(CAROL), ALICE, this.reader, batch).andExpect(status().isForbidden());
+		assign(user(CAROL), CAROL, this.reader, batch).andExpect(status().isForbidden());
+		// An administrator of the place may: they could give themselves anything there.
+		assign(admin(), BOB, builtInRoleId("ADMIN"), division).andExpect(status().isCreated());
+		assign(user(BOB), ALICE, this.reader, batch).andExpect(status().isCreated());
+	}
+
+	@Test
 	@DisplayName("moving a department moves who reaches it, and the ancestor table matches the parent links")
 	void movingAndTheAncestorTable() throws Exception {
 		assign(admin(), ALICE, this.reader, this.science).andExpect(status().isCreated());

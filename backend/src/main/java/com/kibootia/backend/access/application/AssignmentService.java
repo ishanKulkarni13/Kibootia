@@ -230,17 +230,18 @@ public class AssignmentService {
 		}
 	}
 
-	/** Every grant of the role, allow or deny, is held by the caller at the node or above, at least as far. */
+	/** Every grant of the role, allow or deny, is held by the caller at the node, at least as far ({@link Holdings}). */
 	private void requireHeld(Role role, UUID node) {
 		if (role.builtIn() == Role.BuiltIn.ADMIN) {
 			return;
 		}
 		UUID caller = this.authorization.currentUserId();
+		boolean administers = this.administrators.callerAdministers(node);
 		for (Grant grant : role.grants()) {
 			if (!this.registry.isValid(grant)) {
 				continue;
 			}
-			Set<Reach> held = this.holdings.heldAt(caller, grant.action(), node);
+			Set<Reach> held = this.holdings.heldAt(caller, grant.action(), node, administers);
 			if (!Grantable.covers(held, grant.reach())) {
 				throw new AccessDeniedException(
 						"Not allowed to give or take away " + grant.describe() + " beyond one's own reach");

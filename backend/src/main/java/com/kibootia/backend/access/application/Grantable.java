@@ -32,7 +32,7 @@ final class Grantable {
 			AccessFilter held = authorization.requireFilter(grant.action());
 			// A filter limited to scope nodes does not say what is held for the whole organization; the grants do.
 			if (!held.isEverything()
-					&& !covers(holdings.heldAt(authorization.currentUserId(), grant.action(), TenantContext.require()),
+					&& !covers(holdings.heldAt(authorization.currentUserId(), grant.action(), TenantContext.require(), false),
 							grant.reach())) {
 				throw new AccessDeniedException(
 						"Not allowed to give or take away " + grant.describe() + " beyond one's own reach");
