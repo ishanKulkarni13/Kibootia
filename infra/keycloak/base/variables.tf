@@ -34,9 +34,13 @@ variable "ssl_required" {
 variable "smtp" {
   description = "Outgoing mail settings for Keycloak. Null leaves Keycloak without a mail server."
   type = object({
-    host = string
-    port = number
-    from = string
+    host     = string
+    port     = number
+    from     = string
+    username = optional(string, "")
+    password = optional(string, "")
+    starttls = optional(bool, false)
+    ssl      = optional(bool, false)
   })
   default = null
 }

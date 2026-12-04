@@ -43,12 +43,23 @@ resource "keycloak_realm" "kibootia" {
     }
   }
 
+  # Written out from the variable rather than iterated over it: a value that holds a password may not drive for_each.
   dynamic "smtp_server" {
-    for_each = var.smtp == null ? [] : [var.smtp]
+    for_each = try(var.smtp.host, "") == "" ? [] : [1]
     content {
-      host = smtp_server.value.host
-      port = smtp_server.value.port
-      from = smtp_server.value.from
+      host     = var.smtp.host
+      port     = var.smtp.port
+      from     = var.smtp.from
+      starttls = var.smtp.starttls
+      ssl      = var.smtp.ssl
+
+      dynamic "auth" {
+        for_each = var.smtp.username == "" ? [] : [1]
+        content {
+          username = var.smtp.username
+          password = var.smtp.password
+        }
+      }
     }
   }
 }
