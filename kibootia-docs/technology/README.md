@@ -67,12 +67,12 @@ None recorded yet. A combination is recorded here only after a passing CI run co
 | Swagger UI (bundled with springdoc) | default-on | selected; disabled in production by default | Interactive API documentation locally | [0043](../decisions/0043-http-api-conventions.md) |
 | Example feature ("Notes") | default-on, meant to be removed | selected | Shows how to add a feature | [0024](../decisions/0024-package-modules-with-infrastructure-toggles.md) |
 | Open Policy Agent 1.22.2 (guardrails) | optional | selected as a narrowing guardrail, off by default; not as the decision point | Policies owned outside the application that can refuse chosen actions above roles | [0066](../decisions/0066-opa-as-a-narrowing-guardrail.md) (draft) |
-| Docker Compose with a TLS reverse proxy (for example Caddy) | core | selected; proxy candidate | Local stack and single-server production | [0037](../decisions/0037-single-server-compose-reference-deployment.md), [0040](../decisions/0040-local-development-topology-and-setup.md) |
+| Docker Compose with Traefik 3.7 as the TLS reverse proxy | core | selected | Local stack and single-server production | [0037](../decisions/0037-single-server-compose-reference-deployment.md), [0040](../decisions/0040-local-development-topology-and-setup.md) |
 | pnpm scripts with Node scripts | core | selected | Cross-platform setup, start and reset | [0040](../decisions/0040-local-development-topology-and-setup.md) |
 
 ## Recipes
 
-The [recipes/](../recipes/README.md) area exists since milestone 5 ([ADR 0036](../decisions/0036-technology-catalogue-and-recipes-areas.md)) and holds the removal recipes of the default-on modules. The integration recipes below are named in plain text until they are written, in milestone 6.
+The [recipes/](../recipes/README.md) area exists since milestone 5 ([ADR 0036](../decisions/0036-technology-catalogue-and-recipes-areas.md)) and holds the removal recipes of the default-on modules. The integration recipes of milestone 6 are listed in [recipes](../recipes/README.md), each with whether anything verifies it.
 
 | Recipe | Tier | Why a recipe and not a module |
 |---|---|---|

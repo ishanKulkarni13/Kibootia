@@ -26,9 +26,18 @@ First release in preparation (milestone 6). What is in `main` so far:
 - Administration: a screen for failed events, deny grants in the role editor, and actions only the system performs
   (ADR 0067).
 - The Apache License, Version 2.0 ([ADR 0068](kibootia-docs/decisions/0068-apache-2-0-licence.md)).
+- A reference production deployment in `deploy/`: Docker Compose with a TLS proxy, secrets as files, a one-shot
+  migration and realm step, backup and restore, rehearsed in CI
+  ([container deployment](kibootia-docs/operations/deployment/container-deployment.md)).
+- Production mode (`KIBOOTIA_ENVIRONMENT=production`): both applications refuse to start on development defaults.
+- Secrets can be read from mounted files, and a `migrate` command applies database migrations and exits.
+- Recipes for mail, Vault Agent, SeaweedFS, malware scanning, telemetry, server-side sessions and RabbitMQ; all but
+  mail are documented and not verified.
 
 ### Upgrade
 
+- `IdentityProviderAdmin` has a new method, `hasAccount(email)`; an own implementation must add it.
+- The shared realm's `smtp` variable takes optional `username`, `password`, `starttls` and `ssl`.
 - `platform.directory.UserDirectory` is gone: `access` and `audit` each declare what they need to know about users
   (`UserAccounts`, `ActorNames`), and `identity` implements both.
 - A module declares its own rate limits (`RateLimitProvider`) in place of the `RateLimitCategory` enum, and a limit
