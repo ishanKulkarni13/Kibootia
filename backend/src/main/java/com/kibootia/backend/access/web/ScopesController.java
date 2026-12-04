@@ -28,6 +28,7 @@ import com.kibootia.backend.access.application.AssignmentService;
 import com.kibootia.backend.access.application.ScopeNode;
 import com.kibootia.backend.access.application.ScopeService;
 import com.kibootia.backend.platform.authorization.ScopeType;
+import com.kibootia.backend.platform.tenancy.TenantContext;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
@@ -51,7 +52,7 @@ class ScopesController {
 	/** Whether places are used here, and which kinds the application declares. */
 	@GetMapping("/types")
 	ScopeCatalogueResponse types() {
-		return new ScopeCatalogueResponse(this.scopes.enabled(),
+		return new ScopeCatalogueResponse(this.scopes.enabled(), TenantContext.require(),
 				this.scopes.types().stream().map(ScopeTypeResponse::of).toList());
 	}
 
@@ -127,7 +128,9 @@ class ScopesController {
 
 	}
 
+	/** {@code rootId} is the place that means the whole organization, as assignments name it. */
 	record ScopeCatalogueResponse(@io.swagger.v3.oas.annotations.media.Schema(requiredMode = REQUIRED) boolean enabled,
+			@io.swagger.v3.oas.annotations.media.Schema(requiredMode = REQUIRED) UUID rootId,
 			@io.swagger.v3.oas.annotations.media.Schema(requiredMode = REQUIRED) List<ScopeTypeResponse> types) {
 	}
 

@@ -748,6 +748,8 @@ export interface components {
         };
         ScopeCatalogueResponse: {
             enabled: boolean;
+            /** Format: uuid */
+            rootId: string;
             types: components["schemas"]["ScopeTypeResponse"][];
         };
         ScopeResponse: {
