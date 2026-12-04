@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.kibootia.backend.access.application.AccessExplanations;
 import com.kibootia.backend.access.application.AssignmentService;
 
 /** Single assignments, at the organization or at a place in it, with a period (ADR 0073). */
@@ -29,10 +31,13 @@ class AssignmentsController {
 
 	private final AssignmentService assignments;
 
+	private final AccessExplanations explanations;
+
 	private final Clock clock;
 
-	AssignmentsController(AssignmentService assignments, Clock clock) {
+	AssignmentsController(AssignmentService assignments, AccessExplanations explanations, Clock clock) {
 		this.assignments = assignments;
+		this.explanations = explanations;
 		this.clock = clock;
 	}
 
@@ -42,6 +47,13 @@ class AssignmentsController {
 			.stream()
 			.map((assignment) -> AssignmentResponse.of(assignment, this.clock.instant()))
 			.toList();
+	}
+
+	/** Which roles give the user an action at a place, or take it away, and which of them count there now. */
+	@GetMapping("/api/v1/users/{userId}/access")
+	ExplanationResponse explain(@PathVariable UUID userId, @RequestParam String action,
+			@RequestParam(required = false) UUID scopeId) {
+		return ExplanationResponse.of(this.explanations.explain(userId, action, scopeId));
 	}
 
 	@PostMapping("/api/v1/users/{userId}/assignments")

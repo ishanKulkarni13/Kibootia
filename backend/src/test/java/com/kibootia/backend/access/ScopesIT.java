@@ -188,6 +188,32 @@ class ScopesIT extends AdminApiTest {
 			.andExpect(status().isForbidden());
 	}
 
+	@Test
+	@DisplayName("the explanation names the role and the place, and says why a role does not count")
+	void explanation() throws Exception {
+		assign(admin(), ALICE, this.reader, this.science).andExpect(status().isCreated());
+		String why = "/api/v1/users/" + ALICE + "/access?action=" + ScopeFixtures.VIEW + "&scopeId=";
+
+		get(admin(), why + this.physics).andExpect(status().isOk())
+			.andExpect(jsonPath("$.sources.length()").value(1))
+			.andExpect(jsonPath("$.sources[0].roleName").value("Reader"))
+			.andExpect(jsonPath("$.sources[0].scopeId").value(this.science))
+			.andExpect(jsonPath("$.sources[0].status").value("APPLIES"));
+		get(admin(), why + this.archive).andExpect(jsonPath("$.sources[0].status").value("DOES_NOT_REACH"));
+		get(user(ALICE), why + this.physics).andExpect(status().isForbidden());
+
+		// Someone who views roles at one department is not told about roles held elsewhere.
+		assign(admin(), BOB, builtInRoleId("ADMIN"), this.physics).andExpect(status().isCreated());
+		assign(admin(), ALICE, createRole("Chemist", ScopeFixtures.VIEW), this.chemistry)
+			.andExpect(status().isCreated());
+		get(user(BOB), why + this.physics).andExpect(status().isOk())
+			.andExpect(jsonPath("$.sources.length()").value(1))
+			.andExpect(jsonPath("$.sources[0].roleName").value("Reader"));
+		get(user(BOB), why + this.chemistry).andExpect(status().isForbidden());
+		get(admin(), "/api/v1/users/" + ALICE + "/access?action=binders.nothing")
+			.andExpect(status().isBadRequest());
+	}
+
 	// ---------------------------------------------------------------------------------------------------------------
 
 	/** The list holds exactly these titles, and every other binder answers as if it did not exist. */
