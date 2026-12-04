@@ -36,7 +36,7 @@ On 2026-12-02 the owner decided: departments nest to any depth; a place can stop
 ### Who may change what
 
 12. Whoever holds role assignment **at a place or above it** works with the assignments there.
-13. **Only what you hold:** a role is given at a place only by someone who holds each of its grants at that place or above. A deny of the action anywhere above or below means they do not hold it there.
+13. **Only what you hold:** a role is given at a place only by someone who holds each of its grants there, either at the place or from above where the role held above actually reaches it. A role that stops short (the place is cut off, or the kind does not pass roles down) is not enough, except for an administrator of the place, who could give themselves anything there. A deny of the action anywhere above or below means they do not hold it there.
 14. **Administrators:** giving or taking the administrator role, or changing the roles of someone who is an administrator, needs the caller to be an administrator of the place concerned and of every place where that person is one. Actions on an administrator's account need an administrator of the organization.
 15. Someone who may assign roles may always **narrow** if they administer the place: suspend, shorten or remove.
 16. **The organization keeps one administrator** who counts now and has no end date. Administrators of a part do not count for this.
@@ -67,7 +67,8 @@ On 2026-12-02 the owner decided: departments nest to any depth; a place can stop
 - The ancestor rows are derived data. A test rebuilds them from the parent links and compares.
 - **Going back to the application of milestone 8 widens access**, because it would read a role given at a department as one for the organization. Remove such assignments before any downgrade ([recipe](../recipes/enable-scoped-assignments.md)).
 - Not covered, and left to later milestones:
-  - Whoever may manage places changes who reaches which records by moving them, within the places they manage. `access.scopes.manage` is for people trusted with that.
+  - Whoever may manage places changes who reaches which records: by moving them (also out from under a deny) and by cutting them off or reconnecting them, within the places they manage. `access.scopes.manage` is for people trusted with that.
+  - Editing a role changes what it gives wherever it is held, a cut-off place included, and a role editor needs to hold a grant only for the organization to add it. `access.roles.manage` is for people trusted with that.
   - Someone who holds assignment for a period can give a role with no end. Bounding what is passed on is delegation ([milestone 14](../product/roadmap/milestone-14-delegation-and-duties.md)).
   - An administrator of a part cannot list users, because user administration is for the organization. They work from a user's ID.
   - `/api/v1/me` and the screens' show-and-hide reflect roles for the whole organization only. The API decides.
