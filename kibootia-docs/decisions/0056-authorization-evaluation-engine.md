@@ -2,11 +2,11 @@
 
 - **Type:** adr
 - **Module:** platform
-- **Status:** draft
+- **Status:** accepted
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-11
+- **Last updated:** 2026-12-04
 
-> **Implementation:** planned. Today the decision point is plain Java (`DefaultDecisionPoint` in the `access` module) reading roles from MySQL; no engine or expression library is in `pom.xml`.
+> **Implementation:** the measurement is verified (CI run 47353269478, 2026-12-04); see [engine measurement](../architecture/identity/engine-measurement.md). Today the decision point is plain Java (`DefaultDecisionPoint` in the `access` module) reading roles from MySQL; no engine or expression library is in `pom.xml`.
 
 ## Context
 
@@ -32,6 +32,19 @@ Owner decisions of 2026-11-11, recorded here; the first is confirmed or overturn
 3. **No external authorization service ships by default.** The port stays, so a fork can put an external engine behind it; the first such integration is written as a recipe when someone needs it.
 
 **The measurement.** During milestone 7, outside the main code, two reference scenarios are built three ways: in-house on MySQL, with OpenFGA, and with Cerbos. The scenarios are "an HOD lists the tickets of their department, paged" and "only a requested reviewer may reject this ticket" ([reference scenarios](../product/requirements/authorization/reference-scenarios.md), T1 and T4). For each: the number of queries or calls and the latency of one check; the same for a paged list over 100,000 records; and what was needed to keep the 404 rule, the next-request revocation test and a refusal reason. If the in-house queries are clearly worse, the fallback is OpenFGA for relationship checks behind the same port, fed from Kibootia's tables through the outbox ([ADR 0031](0031-transactional-outbox-and-locked-jobs.md)), recorded in a new ADR.
+
+## What the measurement showed
+
+Run on 2026-12-04 and made harder than written above on the owner's instruction: departments six levels deep, a chain rule, a per-person limit, two tenants and 100,000 records. The numbers are in the [engine measurement](../architecture/identity/engine-measurement.md).
+
+- **The in-house decision is confirmed.** On MySQL, with the right query shape, every check and every list that milestones 9 and 10 build meets the targets set before measuring.
+- **One list misses:** "approve up to my own limit" for a person who sees much (160 to 360 ms against 150 ms). A plain query on the same database meets it, so the remedy is the query's shape, not another engine. The rule is a condition: [milestone 11](../product/roadmap/milestone-11-conditions-and-data-operations.md) must meet the target.
+- **The fallback named above is not used.** OpenFGA misses the broad list as well and cannot answer the limited one.
+
+Two rules for whoever writes a list query follow from it:
+
+1. When several ways of seeing a record are combined, gather identifiers per way and unite them. Combining existence tests with "or" is slow even for a person who sees almost nothing.
+2. For very large collections where one person sees much, keep each record's places and their ancestors in a table, add up the total from it, and take the page newest first.
 
 ## Alternatives considered
 
@@ -94,7 +107,7 @@ Checked on 2026-11-11 against the projects' own pages unless a cell says otherwi
 
 ## Status
 
-draft. The decisions in it are the owner's of 2026-11-11; the ADR is not accepted until the measurement has run and the owner has confirmed the result (OQ-84). On acceptance it partly supersedes [ADR 0027](0027-central-authorization-decision-point.md) (the "OPA as a recipe" part).
+accepted on the owner's delegation of 2026-12-02, after the measurement of 2026-12-04. The decisions in it are the owner's of 2026-11-11; OQ-84 is closed. It partly supersedes [ADR 0027](0027-central-authorization-decision-point.md) (the "OPA as a recipe" part).
 
 ## Related
 

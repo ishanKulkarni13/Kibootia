@@ -1,6 +1,6 @@
 # Authorization engine measurement
 
-Answers OQ-84: can the rules of the authorization roadmap be answered fast enough by conditions in the application's own
+Answered OQ-84 ([results](../../kibootia-docs/architecture/identity/engine-measurement.md)): can the rules of the authorization roadmap be answered fast enough by conditions in the application's own
 queries, and how do other engines compare? It is not part of the application and nothing depends on it.
 
 ## What it builds

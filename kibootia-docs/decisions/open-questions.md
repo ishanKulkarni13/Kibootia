@@ -12,6 +12,8 @@ Live list of unresolved decisions, deviations observed in the repository and che
 
 Resolved on 2026-10-28 and removed: OQ-02, OQ-03, OQ-04, OQ-06, OQ-20, OQ-22, OQ-23, OQ-25, OQ-27, OQ-28, OQ-29, OQ-31 (versions aside) and OQ-34; see ADRs [0023](0023-template-fork-adoption-model.md) to [0038](0038-frontend-stack.md).
 
+Resolved on 2026-12-04 and removed: OQ-84 (the engine measurement ran and draft [0056](0056-authorization-evaluation-engine.md) is accepted); OQ-70 (targets, set by the owner on 2026-12-02: one check under 10 ms and one page of 50 with its total from 100,000 records under 150 ms, both at the 95th percentile, with statements per check not growing with depth); OQ-71 and OQ-72 (planning figures, taken on the owner's delegation: two tenants, each with 5,000 users, 5,461 scope nodes six levels deep and 100,000 records, as in the [engine measurement](../architecture/identity/engine-measurement.md); groups are measured with milestone 13). The database question was reopened and decided again in [0074](0074-stay-on-mysql-after-evaluating-postgresql.md).
+
 Resolved on 2026-12-04 and removed, on the owner's delegation of 2026-12-02: OQ-42 (OTLP log export is not adopted: the Logback appender it needs is still an alpha release, 2.34.0-alpha on that day; console JSON logs stay, and the platform that runs the containers collects them; [observability baseline](../operations/monitoring/observability-baseline.md)).
 
 Resolved on 2026-12-02 and removed: OQ-92 (removing is checked like assigning, and only an administrator acts on an administrator; decided by the owner that day, [0071](0071-protecting-administrators.md)).
@@ -51,7 +53,6 @@ Raised by the review of 2026-11-11 (`temp/authorization-review.md`). The recomme
 | ID | Question | Recommendation | Blocks |
 |---|---|---|---|
 | OQ-80 | Are the nine proposed requirements, AUTH-041 to AUTH-049, approved? ([requirements](../product/requirements/authorization/README.md)) | Approve 044, 045, 046, 048 and 049 as they refine established requirements; approve 041, 042, 043 and 047 when their milestone is scheduled | Milestones 10 to 15 of the [authorization roadmap](../product/roadmap/authorization-roadmap.md) |
-| OQ-84 | The engine evaluation of draft [ADR 0056](0056-authorization-evaluation-engine.md): in-house on MySQL against OpenFGA and Cerbos on two reference scenarios, with measurements | Run it during milestone 7; decide before milestone 9 | Milestone 9 onward |
 
 ## Architecture assessment of 2026-11-24
 
@@ -86,7 +87,4 @@ Section 27 of `temp/authz-new-srs.md`, unchanged in meaning. Each is answered by
 | OQ-66 | Which audit records must be immutable? | All of them: append-only, removed only by the retention purge | Milestone 15 |
 | OQ-68 | What consistency is required after a revocation? | The next request, as today | Milestone 17 |
 | OQ-69 | What happens when an external authorization dependency is unavailable? | Deny; with no external engine by default the case does not arise | Milestone 9 |
-| OQ-70 | Decision latency targets? | Measure today's baseline in milestone 7 and set the target from it | Milestone 9 |
-| OQ-71 | Expected numbers of users, groups, relationships and policies? | Take them from Timetia, the larger of the two applications | Milestone 9 |
-| OQ-72 | Expected collection sizes for filtered queries? | As OQ-71 | Milestone 9 |
 | OQ-73 | Acceptable trade-offs between caching and revocation? | None: revocation wins | Milestone 17 |

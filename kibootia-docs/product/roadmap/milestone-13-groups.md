@@ -45,7 +45,7 @@ AUTH-018 (groups, roles on groups, nested groups), AUTH-019. The group-cycle ite
 
 ## 6. Dependencies
 
-Milestone 9 (assignments at scope nodes) and milestone 12 (the subject type). Draft ADR 0056 accepted or replaced, since nested membership is the second place hierarchy queries appear.
+Milestone 9 (assignments at scope nodes) and milestone 12 (the subject type). ADR 0056 accepted (done, 2026-12-04), since nested membership is the second place hierarchy queries appear.
 
 ## 7. Database changes and migration strategy
 

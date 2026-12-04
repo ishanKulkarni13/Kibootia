@@ -91,7 +91,7 @@ flowchart LR
 
 ## The engine measurement
 
-Draft [ADR 0056](../../decisions/0056-authorization-evaluation-engine.md) is confirmed or overturned by a measured comparison of the in-house approach with OpenFGA and Cerbos on two reference scenarios. It runs during milestone 7, outside the main code, and its result is needed before milestone 9 starts, because milestone 9 is where hierarchy queries are first written.
+Done on 2026-12-04, before milestone 9: the in-house approach was compared with OpenFGA and Cerbos ([engine measurement](../../architecture/identity/engine-measurement.md)) and [ADR 0056](../../decisions/0056-authorization-evaluation-engine.md) is accepted.
 
 ## Size
 

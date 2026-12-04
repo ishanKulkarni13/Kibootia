@@ -86,7 +86,7 @@ Taken on 2026-11-11; each is recorded where it applies.
 | Timetia and indent-edi validate the design and do not limit it; no integration with either is planned | [Reference scenarios](reference-scenarios.md) |
 | Authorization is an in-process module, not a network service; the contract is kept as plain data | ADR 0053 |
 | Conditions are named conditions written by developers; administrators attach them | [AUTH-002](model-and-principals.md#auth-002-controlled-runtime-extensibility), [ADR 0054](../../../decisions/0054-authorization-domain-model.md) |
-| Storage and evaluation stay in Kibootia on MySQL, confirmed by measurement | Draft [ADR 0056](../../../decisions/0056-authorization-evaluation-engine.md) |
+| Storage and evaluation stay in Kibootia on MySQL, confirmed by measurement | [ADR 0056](../../../decisions/0056-authorization-evaluation-engine.md), measured on 2026-12-04 |
 | A user may assign only roles whose permissions they hold | [AUTH-028](administration-audit-and-governance.md#auth-028-administrator-hierarchy) |
 | Breaking changes are acceptable: no forks, no users | ADR 0053 |
 
@@ -97,7 +97,7 @@ Considered and refused. Kept here so they are not proposed again without new evi
 | Proposal | Rejected by | Reason |
 |---|---|---|
 | An expression language in which administrators type conditions, shipped now | Owner, 2026-11-11 | A new dependency and attack surface with no application that needs it; named conditions cover both reference applications. May return with a concrete need |
-| An external authorization engine (OpenFGA, SpiceDB, Cerbos, Open Policy Agent) running by default | Owner, 2026-11-11, subject to the measurement in draft ADR 0056 | A second copy of the data or an extra service for every application; list queries that cannot be filtered in the database |
+| An external authorization engine (OpenFGA, SpiceDB, Cerbos, Open Policy Agent) running by default | Owner, 2026-11-11; confirmed by the measurement of ADR 0056 | A second copy of the data or an extra service for every application; list queries that cannot be filtered in the database |
 | Authorization as a standalone network service now | Owner, 2026-11-11 | No consumer needs it; indent-edi is being rebuilt. The contract is kept as data so it stays possible |
 | Keycloak Authorization Services as the authorization store | Review; draft ADR 0056 | Ties authorization to the identity provider (AUTH-039) |
 | A home-made policy or expression language | Review; draft ADR 0056 | Reinvention of what mature libraries provide |

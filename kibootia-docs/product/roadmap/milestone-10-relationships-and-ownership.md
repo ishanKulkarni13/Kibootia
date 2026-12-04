@@ -45,7 +45,7 @@ AUTH-005, AUTH-009, AUTH-016, and the proposed AUTH-044, AUTH-046 and AUTH-047 (
 
 ## 6. Dependencies
 
-Milestone 8. Independent of milestone 9, though scenario T4 uses both. Draft ADR 0056 accepted or replaced.
+Milestone 8. Independent of milestone 9, though scenario T4 uses both. ADR 0056 accepted (done, 2026-12-04).
 
 ## 7. Database changes and migration strategy
 
