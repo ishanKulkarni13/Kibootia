@@ -18,7 +18,7 @@ The foundation provides logs, metrics, traces, request correlation and health ch
 
 ```mermaid
 flowchart LR
-    be[Spring backend] -->|OTLP logs, metrics, traces| lgtm[Grafana LGTM container<br/>local only]
+    be[Spring backend] -->|OTLP metrics, traces| lgtm[Grafana LGTM container<br/>local only]
     fe[Next.js server] -->|OTLP, trace context| lgtm
     fe -->|traceparent| be
     be --> console[Console JSON logs]
@@ -26,7 +26,7 @@ flowchart LR
 
 | Signal | How |
 |---|---|
-| Logs | Structured JSON on the console always, carrying trace and span IDs; also sent over OTLP when the stack is on |
+| Logs | Structured JSON on the console, carrying trace and span IDs |
 | Metrics | Micrometer, exported over OTLP |
 | Traces | OpenTelemetry, with W3C trace context passed from the Next.js server to Spring, through the outbox and into jobs |
 | Correlation | The trace ID doubles as the request correlation ID, visible in logs and available to callers |
@@ -59,7 +59,7 @@ Not yet shown in a Grafana dashboard: the metrics are tested to be recorded, and
 
 - Logs and traces must not contain secrets, tokens or other sensitive data ([API conventions](../../architecture/api/conventions.md)).
 - Health endpoints are never public: the management port is not exposed by the reverse proxy ([ADR 0047](../../decisions/0047-health-exposure-and-container-images.md)).
-- OTLP log export is not wired. Boot 4.1.1's exporter needs OpenTelemetry's Logback appender (`opentelemetry-logback-appender-1.0`, an alpha-versioned artifact), which `spring-boot-starter-opentelemetry` does not include ([open questions](../../decisions/open-questions.md)).
+- Logs are not exported over OTLP (decided 2026-12-04 on the owner's delegation, OQ-42). Spring Boot's exporter needs OpenTelemetry's Logback appender (`opentelemetry-logback-appender-1.0`), still an alpha release, and an alpha artifact is not adopted ([ADR 0035](../../decisions/0035-version-adoption-policy.md)). Both applications write JSON logs with the trace ID to standard output; whatever runs the containers collects them. Revisit when the appender has a stable release.
 
 ## Resolved deviation
 
