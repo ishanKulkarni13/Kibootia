@@ -44,7 +44,7 @@ The Level column was added on 2026-11-09.
 |---|---|---|---|
 | Next.js backend-for-frontend sign-in and encrypted cookie session | [ADR 0026](../../decisions/0026-nextjs-bff-session.md) | [1](milestone-1-walking-skeleton.md) | verified (the CI end-to-end sign-in, run 42589726681, 2026-11-09; session unit tests in the frontend job) |
 | Local Keycloak with an imported realm, hardened | [ADR 0020](../../decisions/0020-keycloak-in-local-compose.md) | [1](milestone-1-walking-skeleton.md) | verified (the CI end-to-end job brings it up and signs in, run 42589726681, 2026-11-09); the realm is applied by OpenTofu, not imported |
-| OTLP telemetry and the local Grafana LGTM container | [ADR 0030](../../decisions/0030-otlp-telemetry-and-local-lgtm.md) | [1](milestone-1-walking-skeleton.md) | partly observed (traces yes, log export no: OQ-42) |
+| OTLP telemetry and the local Grafana LGTM container | [ADR 0030](../../decisions/0030-otlp-telemetry-and-local-lgtm.md) | [1](milestone-1-walking-skeleton.md) | partly observed (traces yes; log export not adopted, OQ-42) |
 | UUIDv7 identifiers, audit columns, optimistic locking | [ADR 0033](../../decisions/0033-uuidv7-identifiers.md) | [2](milestone-2-platform-conventions.md) | verified (CI run 42605511477, 2026-11-09) |
 | Tenant context and isolation | [ADR 0028](../../decisions/0028-tenant-ready-schema.md) | [2](milestone-2-platform-conventions.md) | verified (CI run 42605511477, 2026-11-09) |
 | Soft delete, restore and retention purge | [ADR 0034](../../decisions/0034-soft-delete-with-retention-purge.md) | [2](milestone-2-platform-conventions.md) | verified (CI run 42605511477, 2026-11-09); the purge of stored files, built in milestone 4, is verified too (CI run 42873216224, 2026-11-10) |
@@ -107,7 +107,7 @@ The Level column was added on 2026-11-09.
 | Capability | Decision | Milestone | Level |
 |---|---|---|---|
 | Role assignment requires the caller to hold the permissions of each role they add (closes S1 of the [security review](../../temp/authorization-security-review.md)) | [assessment](../../architecture/architecture-assessment.md) S-1 | [5.1](milestone-5-1-architecture-hardening.md) | verified (`AccessApiIT.assigningCannotEscalate`, `UserAdministrationIT.invitingCannotEscalate`; both fail with 200 and 201 when the check is removed; full backend run 135 fast and 271 integration tests, CI run 45354022559, 2026-11-24) |
-| `allowedDependencies` declared for `access`, `audit`, `files`, `identity` and `notes`; architecture rule 12 | [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) item 1 (draft) | 5.1 | verified (`ModularityTest`; an undeclared edge fails it; CI run 45354022559, 2026-11-24) |
+| `allowedDependencies` declared for `access`, `audit`, `files`, `identity` and `notes`; architecture rule 12 | [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) item 1 | 5.1 | verified (`ModularityTest`; an undeclared edge fails it; CI run 45354022559, 2026-11-24) |
 | Root README, SECURITY, CODEOWNERS, pull request template, `.editorconfig`, `.nvmrc` | assessment R-16 | 5.1 | observed (files exist; the licence is Apache-2.0, ADR 0068) |
 | [Module catalogue](../../architecture/module-catalogue.md), [data inventory](../../architecture/data/data-inventory.md), [architecture assessment](../../architecture/architecture-assessment.md) | none | 5.1 | observed (documentation, read from the code; not machine-checked) |
 | Implementation banners of ADRs 0001 to 0052 replaced by a fixed pointer to this document | [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md) | 5.1 | observed (documentation) |
@@ -219,7 +219,19 @@ The Level column was added on 2026-11-09.
 |---|---|---|---|
 | An upgrade test with a database of its own: every migration applies on top of the one before it, version by version, and an installation with data, including rows the new foreign keys would refuse and a 3,800-character event, upgrades across the migrations of 2026-11-25 | roadmap rule 2 ("migrates from the schema of the phase before"); assessment R-15 | 5.1 | verified (`MigrationUpgradeIT`, 2 tests, CI run 45527981935, 2026-11-25; with the orphan clean-up taken out of the migration the data test fails on the foreign key and the empty-database test does not). When a migration changes existing data, add its case to the second test |
 | An event-compatibility test (golden files) | ADR 0059 | 5.1 | verified earlier (`EventSchemaCompatibilityIT`, CI run 45477165322) |
-| A request-throughput baseline | assessment R-15 | 5.1 | not built |
+| A request-throughput baseline | assessment R-15 | 5.1 | built on 2026-12-04 (below) |
+
+## Capabilities added when milestone 5.1 was closed (2026-12-04)
+
+| Capability | Decision | Milestone | Level |
+|---|---|---|---|
+| `access` and `audit` declare the ports they need about users; `platform.directory` is removed | [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) items 2 and 3 | 5.1 | observed locally (`ModularityTest`, `ArchitectureTest`) |
+| Modules declare their own rate limits and the settings they require at startup | ADR 0057 items 4 and 6 | 5.1 | observed locally (`RateLimiterTest`) |
+| `identity/application/profile`, one place for the attachment rules, the frontend import cycle broken, shell parts out of `features/`, generated permission names | assessment R-13 and R-14 | 5.1 | observed locally (`ArchitectureTest`, `AttachmentsTest`, frontend type check and lint) |
+| Document headers and folder indexes checked; module documentation written from the code | [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md) items 4 and 5 | 5.1 | observed locally (`check-docs.mjs`, `ModularityTest`) |
+| A Grafana dashboard for the application's metrics, and a check that each metric reaches it | assessment R-10; milestone criterion 5 | 5.1 | built; the check has not passed yet |
+| A request-throughput baseline ([observability baseline](../../operations/monitoring/observability-baseline.md)) | assessment R-15 | 5.1 | observed locally (2026-12-04) |
+| OTLP log export | OQ-42 | 5.1 | not adopted while the Logback appender is alpha |
 
 ## Deviations the owner has called out
 

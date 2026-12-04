@@ -4,9 +4,9 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
-> **Implementation:** built in large part and verified in CI on 2026-11-25. **Done:** R-01 (role assignment), R-02 (declared dependencies), R-05 and R-06 ([ADR 0058](../../decisions/0058-no-external-call-inside-a-database-transaction.md)), R-07 ([ADR 0059](../../decisions/0059-data-integrity-in-the-database.md), 45477165322), R-09 ([ADR 0061](../../decisions/0061-ci-quality-and-supply-chain-gates.md), 45473171226), R-10 (metrics, 45524869886), R-11 (decided in [ADR 0069](../../decisions/0069-stay-on-mysql-until-multi-tenancy.md)), R-12 ([ADR 0063](../../decisions/0063-bff-and-edge-hardening.md), 45478941337) and R-16. **Not done:** R-03 (consumer-owned ports, the rate-limit registry, the storage SPI and the configuration keys; [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) items 2 to 6, still a draft), R-08 beyond the single status document (items 2 to 6 of [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md)), R-13 and R-14 (the split of `identity/application`, the frontend import cycle, generated permission constants), the request-throughput baseline of R-15, OTLP log export (OQ-42), and acceptance criterion 5 (each metric visible in Grafana: there is no dashboard). What each ADR changed while it was built is in its Status section. The CI runs are in [implementation status](implementation-status.md).
+> **Implementation:** built (2026-12-04). R-01 to R-16 are done, with these exceptions, each decided and recorded: no unique email key ([ADR 0059](../../decisions/0059-data-integrity-in-the-database.md)); no sweep of Keycloak accounts without a profile, a durable cleanup instead ([ADR 0058](../../decisions/0058-no-external-call-inside-a-database-transaction.md)); no image signing yet (milestone 6) and no Java formatter ([ADR 0061](../../decisions/0061-ci-quality-and-supply-chain-gates.md)); back-channel logout moves to milestone 6 and the backend does not read the client address ([ADR 0063](../../decisions/0063-bff-and-edge-hardening.md)); documents that relied on ADR banners were not compared one by one ([ADR 0060](../../decisions/0060-implementation-status-in-one-place.md), item 3); logs are not exported over OTLP (OQ-42); the last-administrator rule stayed in `access` ([ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md)). What was verified, and by which CI run, is in [implementation status](implementation-status.md).
 
 ## 1. Objective
 
@@ -19,15 +19,15 @@ Close the structural, data and operational gaps found in the [architecture asses
 | S-1 | R-01 role assignment requires holding the role's permissions | **Done** |
 | C-3 | R-02 declared module dependencies | **Done**, [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) item 1 |
 | Q-6 | R-16 repository files | **Done** (the licence is Apache-2.0, ADR 0068) |
-| C-1, C-2, E-1 | R-03 consumer-owned ports, rate-limit registry | ADR 0057 |
+| C-1, C-2, E-1 | R-03 consumer-owned ports, rate-limit registry | [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md): **built** |
 | T-1, T-2, T-3 | R-05, R-06 no external call in a transaction; Keycloak retry | [ADR 0058](../../decisions/0058-no-external-call-inside-a-database-transaction.md): **built** except the sweep of orphan Keycloak accounts, which is replaced by a durable cleanup event (reason in the ADR) |
 | D-1 to D-5, T-6 | R-07 constraints, event versioning, failed-event retention, files-off guard | [ADR 0059](../../decisions/0059-data-integrity-in-the-database.md): **built** except the unique email key, which is not built and why is in the ADR |
-| P-1, P-2 | R-08 one place for status | [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md) |
+| P-1, P-2 | R-08 one place for status | [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md): **built** except a systematic pass of item 3 |
 | Q-1, Q-2, Q-5 | R-09 CI gates | [ADR 0061](../../decisions/0061-ci-quality-and-supply-chain-gates.md): **built** except signing (milestone 6) and the Java formatter (not adopted) |
-| Q-3 | R-10 custom metrics | none needed: **built**; acceptance criterion 5 (each metric visible in Grafana) is not met, because no dashboard exists |
+| Q-3 | R-10 custom metrics | none needed: **built**, with a local dashboard |
 | D-8, D-9 | R-11 database evaluation | [ADR 0062](../../decisions/0062-reassess-the-application-database-before-multi-tenancy.md): **decided** in [ADR 0069](../../decisions/0069-stay-on-mysql-until-multi-tenancy.md) (stay on MySQL; the evaluation is run before milestone 16; only the cost criterion was measured) |
 | B-1 to B-3, E-3 | R-12 edge hardening | [ADR 0063](../../decisions/0063-bff-and-edge-hardening.md): **built** except back-channel logout (milestone 6) and the backend's reading of the client address |
-| C-6, C-7, C-8, Q-4, T-4 | R-13 to R-15 cohesion, frontend structure, tests | none needed |
+| C-6, C-7, C-8, Q-4, T-4 | R-13 to R-15 cohesion, frontend structure, tests | none needed: **built** |
 
 ## 3. Existing implementation affected
 
@@ -35,7 +35,7 @@ Close the structural, data and operational gaps found in the [architecture asses
 
 ## 4. New functionality delivered
 
-- Consumer-owned ports; `UserDirectory` removed; the last-administrator rule in `identity`.
+- Consumer-owned ports; `UserDirectory` removed; the last-administrator rule stays in `access` and asks about accounts through a port (ADR 0057 item 3 as accepted).
 - Durable handlers that do not hold a transaction while calling an external system; a purge that deletes objects outside its transaction; bounded retry for Keycloak; a durable cleanup of orphan Keycloak accounts.
 - Foreign keys inside modules; a unique email key; event schema versions and golden-file tests; failed-event purge and a gauge.
 - Custom metrics: failed and exhausted events, authorization denials (counted at the decision point), Keycloak call duration and failures, purge counts, rate-limit rejections, S3 errors.
