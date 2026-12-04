@@ -7,7 +7,9 @@ the version) and **Security** (what was found or fixed). Commits follow Conventi
 
 ## [Unreleased]
 
-First release in preparation (milestone 6). What is in `main` so far:
+## [0.1.0] - 2026-12-04
+
+The first release.
 
 ### Added
 

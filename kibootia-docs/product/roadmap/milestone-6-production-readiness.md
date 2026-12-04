@@ -4,9 +4,9 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
-> **Implementation:** planned. Only the first Dockerfiles of milestone 1 exist by then; no deployment configuration exists today.
+> **Implementation:** built; the deployment rehearsal passed in CI run 47373356105. What is verified and what is only documented is in [implementation status](implementation-status.md). Not done: a trial on a real server, an S3 state backend and signed releases ([ADR 0072](../../decisions/0072-milestone-6-implementation-decisions.md)).
 
 ## Scope
 

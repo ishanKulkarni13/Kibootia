@@ -20,7 +20,7 @@ The project is built through ordered milestones, each a vertical slice: every ca
 | [milestone-4-files.md](milestone-4-files.md) | Object storage and the avatar flow |
 | [milestone-5-example-feature.md](milestone-5-example-feature.md) | The deletable example feature (Notes, with a picture and screens), removal recipes and the module-removal matrix |
 | [milestone-5-1-architecture-hardening.md](milestone-5-1-architecture-hardening.md) | Close the structural, data and operational gaps of the [architecture assessment](../../architecture/architecture-assessment.md). Built |
-| [milestone-6-production-readiness.md](milestone-6-production-readiness.md) | Reference deployment, production guards, first recipes, first release |
+| [milestone-6-production-readiness.md](milestone-6-production-readiness.md) | Reference deployment, production guards, first recipes, first release. Built |
 | [authorization-roadmap.md](authorization-roadmap.md) | The phases (milestones 7 to 17) that deliver the [authorization requirements](../requirements/authorization/README.md). Milestones 7 and 8 built |
 | [milestone-7-authorization-contract.md](milestone-7-authorization-contract.md) | The decision contract, the role-assignment fix and denial records, with no schema change. Built |
 | [milestone-8-grant-model.md](milestone-8-grant-model.md) | Declared resource types and actions; grants with a reach replace `-any`; deny grants behind a switch. Built |
