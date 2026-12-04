@@ -25,7 +25,9 @@ final class DatabaseMigration {
 	static ConfigurableApplicationContext run(String... args) {
 		List<String> arguments = new ArrayList<>(List.of(args));
 		arguments.remove(COMMAND);
-		// Whatever the application's own setting says: migrating is the whole point of this run.
+		// Whatever the application's own setting says: migrating is the whole point of this run. An argument that says
+		// otherwise is removed, because two values for one argument are joined and would switch Flyway off.
+		arguments.removeIf((argument) -> argument.startsWith("--spring.flyway.enabled"));
 		arguments.add("--spring.flyway.enabled=true");
 		return new SpringApplicationBuilder(DatabaseMigration.class).web(WebApplicationType.NONE)
 			.properties("kibootia.migrate-only=true")
