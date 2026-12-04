@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-04
 
-> **Implementation:** built; `ScopesIT`, `ScopedDecisionTest`. The CI run is in [implementation status](../product/roadmap/implementation-status.md).
+> **Implementation:** verified (CI run 47390179425); `ScopesIT`, `ScopeScenariosIT`, `ScopedDecisionTest`.
 
 ## Context
 

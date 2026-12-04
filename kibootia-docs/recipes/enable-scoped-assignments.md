@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-04
 
-> **Implementation:** built (`ScopesIT` and `ScopesSwitchedOffIT` start the application with the switch on and off, against test kinds of place). The CI runs are in [implementation status](../product/roadmap/implementation-status.md).
+> **Implementation:** verified against test kinds of place (`ScopesIT` and `ScopesSwitchedOffIT` start the application with the switch on and off; CI run 47390179425).
 
 ## Problem
 

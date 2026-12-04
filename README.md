@@ -10,7 +10,7 @@ It is not a business application. Nothing specific to one domain belongs in the 
 |---|---|
 | `platform` | Technical kernel: security, errors, tenancy, persistence base types, durable events, scheduled jobs |
 | `identity` | Profiles, `/me`, user administration through Keycloak, avatars |
-| `access` | Roles made of grants with a reach, assignments, the authorization decision point |
+| `access` | Roles made of grants with a reach, assignments for a period and at parts of the organization, the authorization decision point |
 | `audit` | Append-only audit log and its viewer |
 | `files` | Object storage, upload checks, image processing (removable) |
 | `notes` | A small example feature to copy, and to delete (removable) |
@@ -45,6 +45,6 @@ Tests: `./mvnw verify` in `backend/` (needs Docker); `pnpm --filter kibootia-fro
 
 ## Status and licence
 
-Milestones 0 to 8 are built and verified in CI, including an optional Open Policy Agent guardrail. The reference deployment has been rehearsed in CI but never run on a real server. Kibootia is licensed under the [Apache License, Version 2.0](LICENSE) ([ADR 0068](kibootia-docs/decisions/0068-apache-2-0-licence.md)); the changes of each version are in the [changelog](CHANGELOG.md). [Implementation status](kibootia-docs/product/roadmap/implementation-status.md) is the single reference.
+Milestones 0 to 9 are built and verified in CI, including an optional Open Policy Agent guardrail; roles at parts of an organization are switched off by default. v0.1.0 holds milestones 0 to 8. The reference deployment has been rehearsed in CI but never run on a real server. Kibootia is licensed under the [Apache License, Version 2.0](LICENSE) ([ADR 0068](kibootia-docs/decisions/0068-apache-2-0-licence.md)); the changes of each version are in the [changelog](CHANGELOG.md). [Implementation status](kibootia-docs/product/roadmap/implementation-status.md) is the single reference.
 
 Security reports: see [SECURITY.md](SECURITY.md).

@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** observed. Read from the migrations, `compose.yaml` and the code at commit `75b2091` (2026-11-24). Not machine-checked: a new table, store or retention rule must be added here in the same change.
 
@@ -36,7 +36,8 @@ Every table has `tenant_id` unless the last column says otherwise. "Soft" means 
 | `user_profile` | `identity` | Status, preferences, a read copy of name and email from Keycloak, `avatar_file_id` | Yes: name, email | Soft, then erased by `UserErased` (hard delete) | 30 days after deletion, then erasure begins |
 | `role` | `access` | Role name and description, built-in flag | No | Soft | 30 days |
 | `role_permission` | `access` | Permission names of a role | No | Hard (with the role purge) | with `role` |
-| `role_assignment` | `access` | Which user holds which role, who assigned it | User ID | Hard; removed on `UserErased` | Until unassigned or the user is erased |
+| `role_assignment` | `access` | Which user holds which role, at which scope node, from when to when, suspended or not, who assigned it | User ID | Hard; removed on `UserErased` | Until removed or the user is erased |
+| `scope_node`, `scope_node_ancestor` | `access` | The names and tree of an organization's parts, and who created or deleted them | User ID of whoever changed them | Soft delete for nodes; ancestor rows are derived | Kept; no purge job yet |
 | `role_permission_seed` | `access` | Which permissions the built-in `user` role was seeded with | No | None | Permanent |
 | `audit_entry` | `audit` | Actor ID, action, target, outcome, trace ID, change summary (at most 4000 characters) | User IDs only; a name or an `@` is rejected | None; append-only | 365 days |
 | `stored_file` | `files` | Owner ID, category, content type, rendition names | Owner ID | Soft | 30 days; also removed on `UserErased` |
