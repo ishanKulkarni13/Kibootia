@@ -1,0 +1,41 @@
+# The routes of the reference deployment. What is not listed here is not reachable: of Keycloak only the Kibootia realm's
+# pages and their static files are passed on, so the admin console, the master realm and every management address answer
+# 404 from outside. Traefik fills in the {{ ... }} values from its environment.
+http:
+  routers:
+    app:
+      rule: 'Host(`{{ env "APP_DOMAIN" }}`)'
+      entryPoints: [websecure]
+      service: frontend
+      middlewares: [limit-app]
+      tls:
+        certResolver: '{{ env "CERT_RESOLVER" }}'
+    auth:
+      rule: 'Host(`{{ env "AUTH_DOMAIN" }}`) && (Path(`/realms/kibootia`) || PathPrefix(`/realms/kibootia/`) || PathPrefix(`/resources/`))'
+      entryPoints: [websecure]
+      service: keycloak
+      middlewares: [limit-auth]
+      tls:
+        certResolver: '{{ env "CERT_RESOLVER" }}'
+
+  middlewares:
+    # Requests per second from one address, with room for a burst. The application also limits sensitive actions per
+    # user, and Keycloak slows down repeated wrong passwords.
+    limit-app:
+      rateLimit:
+        average: 50
+        burst: 100
+    limit-auth:
+      rateLimit:
+        average: 20
+        burst: 60
+
+  services:
+    frontend:
+      loadBalancer:
+        servers:
+          - url: http://frontend:3470
+    keycloak:
+      loadBalancer:
+        servers:
+          - url: http://keycloak:8080
