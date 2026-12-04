@@ -261,7 +261,7 @@ function Why({
 
   return (
     <div className="grid gap-3">
-      <h3 className="font-semibold">Why can this person do something?</h3>
+      <h2 className="font-semibold">Why can this person do something?</h2>
       <form
         aria-label="Explain a permission"
         className="flex flex-wrap items-end gap-3"
