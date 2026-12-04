@@ -225,13 +225,26 @@ The Level column was added on 2026-11-09.
 
 | Capability | Decision | Milestone | Level |
 |---|---|---|---|
-| `access` and `audit` declare the ports they need about users; `platform.directory` is removed | [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) items 2 and 3 | 5.1 | observed locally (`ModularityTest`, `ArchitectureTest`) |
-| Modules declare their own rate limits and the settings they require at startup | ADR 0057 items 4 and 6 | 5.1 | observed locally (`RateLimiterTest`) |
-| `identity/application/profile`, one place for the attachment rules, the frontend import cycle broken, shell parts out of `features/`, generated permission names | assessment R-13 and R-14 | 5.1 | observed locally (`ArchitectureTest`, `AttachmentsTest`, frontend type check and lint) |
-| Document headers and folder indexes checked; module documentation written from the code | [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md) items 4 and 5 | 5.1 | observed locally (`check-docs.mjs`, `ModularityTest`) |
-| A Grafana dashboard for the application's metrics, and a check that each metric reaches it | assessment R-10; milestone criterion 5 | 5.1 | built; the check has not passed yet |
+| `access` and `audit` declare the ports they need about users; `platform.directory` is removed | [ADR 0057](../../decisions/0057-consumer-owned-ports-and-declared-module-dependencies.md) items 2 and 3 | 5.1 | verified (`ModularityTest`, `ArchitectureTest`; CI run 47331404165) |
+| Modules declare their own rate limits and the settings they require at startup | ADR 0057 items 4 and 6 | 5.1 | verified (`RateLimiterTest`; CI run 47331404165) |
+| `identity/application/profile`, one place for the attachment rules, the frontend import cycle broken, shell parts out of `features/`, generated permission names | assessment R-13 and R-14 | 5.1 | verified (`ArchitectureTest`, `AttachmentsTest`, frontend type check and lint; CI run 47331404165) |
+| Document headers and folder indexes checked; module documentation written from the code | [ADR 0060](../../decisions/0060-implementation-status-in-one-place.md) items 4 and 5 | 5.1 | verified (`check-docs.mjs`, `ModularityTest`; CI run 47331404165) |
+| A Grafana dashboard for the application's metrics, and a check that each metric reaches it | assessment R-10; milestone criterion 5 | 5.1 | verified (`check-metrics.mjs` in the end-to-end job; CI run 47331404165) |
 | A request-throughput baseline ([observability baseline](../../operations/monitoring/observability-baseline.md)) | assessment R-15 | 5.1 | observed locally (2026-12-04) |
 | OTLP log export | OQ-42 | 5.1 | not adopted while the Logback appender is alpha |
+
+## Findings of the audit of 2026-11-30
+
+The [audit](../../audits/README.md) is not edited; what became of each finding is recorded here.
+
+| Finding | What fixed it | Status |
+|---|---|---|
+| F1, the nightly run on `main` red | Security updates applied in the frontend image | verified (CI run 47328467629 on `main`) |
+| F2, F3, F4, acting against administrators | [ADR 0071](../../decisions/0071-protecting-administrators.md) | verified (`AdministratorProtectionIT`; CI run 47328566703) |
+| F5, an edited policy did nothing | OPA runs with `--watch` | verified (`OpaReloadIT`; CI run 47331389576) |
+| F6, a record action checked without its record | Such a check throws | verified (CI run 47331404165) |
+| F7, a role deleted while it is given | Both lock the role | verified (CI run 47331404165) |
+| F8, documents out of step with the code | The documents were corrected | observed (documentation) |
 
 ## Deviations the owner has called out
 

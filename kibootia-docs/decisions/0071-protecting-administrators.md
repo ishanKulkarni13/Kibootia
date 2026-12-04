@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-02
 
-> **Implementation:** observed (local run; `AdministratorProtectionIT`).
+> **Implementation:** built; `AdministratorProtectionIT`. The CI run is in [implementation status](../product/roadmap/implementation-status.md).
 
 ## Context
 
