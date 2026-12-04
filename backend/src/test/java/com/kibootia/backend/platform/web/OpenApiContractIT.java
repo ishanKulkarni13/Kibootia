@@ -86,7 +86,9 @@ class OpenApiContractIT {
 		assertThat(paths).containsExactlyInAnyOrder("/api/v1/me", "/api/v1/me/preferences",
 				"/api/v1/me/verification-email", "/api/v1/me/avatar", "/api/v1/users/{id}/avatar",
 				"/api/v1/failed-events", "/api/v1/failed-events/{id}/retry", "/api/v1/permissions", "/api/v1/roles",
-				"/api/v1/roles/{id}", "/api/v1/users", "/api/v1/users/{id}", "/api/v1/users/{id}/invitation",
+				"/api/v1/roles/{id}", "/api/v1/scopes", "/api/v1/scopes/types", "/api/v1/scopes/{id}",
+				"/api/v1/scopes/{id}/assignments", "/api/v1/users/{userId}/assignments",
+				"/api/v1/users/{userId}/access", "/api/v1/assignments/{id}", "/api/v1/users", "/api/v1/users/{id}", "/api/v1/users/{id}/invitation",
 				"/api/v1/users/{id}/disable", "/api/v1/users/{id}/enable", "/api/v1/users/{id}/restore",
 				"/api/v1/users/{id}/erase", "/api/v1/users/{userId}/roles", "/api/v1/audit-entries");
 	}
