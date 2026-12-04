@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-04
 
-> **Implementation:** built, not yet complete. The levels per capability and the CI runs are in [implementation status](implementation-status.md). The storage and implementation decisions are [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md).
+> **Implementation:** built and verified in CI run 47390179425; levels per capability are in [implementation status](implementation-status.md). The storage and implementation decisions are [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md).
 
 A phase of the [authorization roadmap](authorization-roadmap.md). Decisions: [ADR 0054](../../decisions/0054-authorization-domain-model.md) and [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md), which uses the result of the [engine measurement](../../architecture/identity/engine-measurement.md).
 
@@ -91,6 +91,20 @@ Each step is additive and leaves existing rows valid, so the application of mile
 4. With the switch off, every existing test of milestone 8 passes.
 5. The measured cost per decision and per list is recorded, and a target is set from it (OQ-70).
 6. All of the above pass in CI.
+
+### How the criteria were met (2026-12-04)
+
+| Criterion | Evidence |
+|---|---|
+| 1 | `ScopesIT` and `ScopeScenariosIT`, told with test records (binders) in test kinds of place |
+| 2 | `MigrationUpgradeIT`: every assignment lands at the organization with no limits |
+| 3 | The notes tests are unchanged and pass |
+| 4 | The switch is off by default, so every earlier test runs with it off; `ScopesSwitchedOffIT` covers stored places. No separate row was added to `module-removal`, as it would repeat the main run |
+| 5 | `DecisionQueryCountIT` and `ScopedQueryCountIT`. Times and targets come from the [engine measurement](../../architecture/identity/engine-measurement.md) |
+| 6 | CI run 47390179425 |
+
+Left out: moving a place and changing the dates of an assignment have no screen (both work through the API); the application ships no kind of place, so places cannot be created until a module declares one.
+
 
 ## 12. Rollback and recovery
 

@@ -24,7 +24,7 @@ The project is built through ordered milestones, each a vertical slice: every ca
 | [authorization-roadmap.md](authorization-roadmap.md) | The phases (milestones 7 to 17) that deliver the [authorization requirements](../requirements/authorization/README.md). Milestones 7 and 8 built |
 | [milestone-7-authorization-contract.md](milestone-7-authorization-contract.md) | The decision contract, the role-assignment fix and denial records, with no schema change. Built |
 | [milestone-8-grant-model.md](milestone-8-grant-model.md) | Declared resource types and actions; grants with a reach replace `-any`; deny grants behind a switch. Built |
-| [milestone-9-scoped-assignments.md](milestone-9-scoped-assignments.md) | Scope nodes, assignments with validity, inheritance, scope list filters. Planned |
+| [milestone-9-scoped-assignments.md](milestone-9-scoped-assignments.md) | Scope nodes, assignments with validity, inheritance, scope list filters. Built |
 | [milestone-10-relationships-and-ownership.md](milestone-10-relationships-and-ownership.md) | Relationships beyond ownership; per-record audit history. Planned |
 | [milestone-11-conditions-and-data-operations.md](milestone-11-conditions-and-data-operations.md) | Named conditions, field-level rules, bulk, export and print. Planned |
 | [milestone-12-service-principals.md](milestone-12-service-principals.md) | Service principals and identity mapping. Planned |

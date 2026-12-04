@@ -14,7 +14,7 @@ Configure and start every part of Kibootia, know what it does today and what it 
 
 ## What exists today
 
-Milestones 0 to 8 are built ([roadmap](../../product/roadmap/README.md), [implementation status](../../product/roadmap/implementation-status.md)).
+Milestones 0 to 9 are built ([roadmap](../../product/roadmap/README.md), [implementation status](../../product/roadmap/implementation-status.md)).
 
 | Area | What you can do or see | Built in |
 |---|---|---|
@@ -25,6 +25,7 @@ Milestones 0 to 8 are built ([roadmap](../../product/roadmap/README.md), [implem
 | A reference feature | Notes: write, change, search, sort and page your notes, attach one picture that is kept whole, and delete one. Someone with the permissions sees everyone's notes and the deleted ones and restores a note with its picture. It shows every convention, and it is meant to be copied or deleted | 2, 5 |
 | Profiles | A profile is created the first time someone uses the API; name and email follow Keycloak. The profile page shows them, the roles, and a colour scheme preference | 3 |
 | Roles and permissions | Permissions are defined in code; administrators create and edit roles, give them to users, and a change applies on the user's next request. The administrator role is protected and the last administrator who can sign in cannot be removed | 3 |
+| Roles with a period | On a user's page, give a role with a start or an end, suspend or remove it, and ask why the user may or may not do something. Places (departments and the like) are switched off, and the application ships no kind of place | 9 |
 | User administration | Invite by email, disable, enable, delete, restore, and erase for good. Keycloak sends the mail; changes reach Keycloak even after an outage | 3 |
 | Self-registration and verification | Anyone can register on Keycloak's page. Until they verify their email address they can only see their own profile, ask for the email again and sign out | 3 |
 | Audit log screen | Every administrative change, newest first, with who did it and to whom; an erased user shows as "deleted user" | 3 |

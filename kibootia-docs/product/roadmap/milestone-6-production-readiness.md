@@ -6,7 +6,7 @@
 - **Owner:** ishanKulkarni13
 - **Last updated:** 2026-12-04
 
-> **Implementation:** built; the deployment rehearsal passed in CI run 47373356105. What is verified and what is only documented is in [implementation status](implementation-status.md). Not done: a trial on a real server, an S3 state backend and signed releases ([ADR 0072](../../decisions/0072-milestone-6-implementation-decisions.md)).
+> **Implementation:** built; the deployment rehearsal passed in CI run 47373356105. What is verified and what is only documented is in [implementation status](implementation-status.md). Not done: a trial on a real server, an S3 state backend and signed releases ([ADR 0072](../../decisions/0072-milestone-6-implementation-decisions.md)). Released as [v0.1.0](https://github.com/ishanKulkarni13/Kibootia/releases/tag/v0.1.0) on 2026-12-04, after a full run on `main` with the end-to-end test and the rehearsal (run 47387823206), started by hand; a scheduled nightly run after that day had not happened yet when this was written.
 
 ## Scope
 
