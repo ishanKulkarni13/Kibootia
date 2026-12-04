@@ -45,7 +45,8 @@ final class Database {
 				"create table doc (tenant {id}, id {id}, author {id} not null, amount int not null,"
 						+ " created_at {time} not null, primary key (tenant, id))",
 				"create table doc_dept (tenant {id}, doc {id}, dept {id}, primary key (tenant, doc, dept))",
-				"create table doc_scope (tenant {id}, dept {id}, doc {id}, primary key (tenant, dept, doc))",
+				"create table doc_scope (tenant {id}, dept {id}, doc {id}, amount int not null,"
+						+ " primary key (tenant, dept, doc))",
 				"create table doc_reviewer (tenant {id}, doc {id}, person {id}, primary key (tenant, doc, person))" };
 		String[] indexes = { "create index closure_down on dept_closure (tenant, descendant, ancestor)",
 				"create index person_manager on person (tenant, manager)",
@@ -54,6 +55,7 @@ final class Database {
 				"create index doc_author on doc (tenant, author, created_at)",
 				"create index doc_dept_by_dept on doc_dept (tenant, dept, doc)",
 				"create index doc_scope_by_doc on doc_scope (tenant, doc, dept)",
+				"create index doc_scope_by_amount on doc_scope (tenant, dept, amount, doc)",
 				"create index reviewer_person on doc_reviewer (tenant, person, doc)" };
 		try (Statement statement = this.connection.createStatement()) {
 			for (String table : tables) {
@@ -100,7 +102,7 @@ final class Database {
 			}
 			try (Batch doc = new Batch("insert into doc values (?,?,?,?,?)");
 					Batch docDept = new Batch("insert into doc_dept values (?,?,?)");
-					Batch scope = new Batch("insert into doc_scope values (?,?,?)");
+					Batch scope = new Batch("insert into doc_scope values (?,?,?,?)");
 					Batch reviewer = new Batch("insert into doc_reviewer values (?,?,?)")) {
 				for (Model.Doc it : tenant.docs) {
 					doc.add(t, it.id(), tenant.people.get(it.author()), it.amount(), it.createdAt());
@@ -112,7 +114,7 @@ final class Database {
 						}
 					}
 					for (int d : scopes) {
-						scope.add(t, tenant.depts.get(d).id(), it.id());
+						scope.add(t, tenant.depts.get(d).id(), it.id(), it.amount());
 					}
 					if (it.reviewer() >= 0) {
 						reviewer.add(t, it.id(), tenant.people.get(it.reviewer()));

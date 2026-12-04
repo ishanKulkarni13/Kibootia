@@ -14,6 +14,8 @@ import java.util.UUID;
  * <li>{@code exists}: walk the documents newest first and test each one;</li>
  * <li>{@code candidates}: gather the identifiers the person could see, then sort them;</li>
  * <li>{@code precomputed}: as exists, with the departments of a document and their ancestors kept in a table.</li>
+ * <li>{@code adaptive}: the total is added up from that table; the page is taken by walking newest first when the person
+ * sees many documents and from the candidates when they see few.</li>
  * </ul>
  *
  * A check is one statement in every shape.
@@ -21,7 +23,7 @@ import java.util.UUID;
 final class SqlEngine implements Engine {
 
 	enum Shape {
-		EXISTS, CANDIDATES, PRECOMPUTED
+		EXISTS, CANDIDATES, PRECOMPUTED, ADAPTIVE
 	}
 
 	private final Database db;
@@ -80,7 +82,7 @@ final class SqlEngine implements Engine {
 	/** The person heads a department the document {@code d} is in, directly or from above. */
 	private Sql heads(UUID me, boolean withinLimit) {
 		String limit = withinLimit ? " and d.amount <= a.amount_limit" : "";
-		if (this.shape == Shape.PRECOMPUTED) {
+		if (this.shape == Shape.PRECOMPUTED || this.shape == Shape.ADAPTIVE) {
 			return new Sql().add("exists (select 1 from assignment a join doc_scope s on s.tenant = a.tenant and s.dept = a.dept"
 					+ " where a.tenant = d.tenant and a.person = ? and a.valid_until > ? and s.doc = d.id" + limit + ")", me,
 					this.model.now);
@@ -146,6 +148,9 @@ final class SqlEngine implements Engine {
 	public Page list(int tenant, int person, String action) throws SQLException {
 		Model.Tenant it = this.model.tenants.get(tenant);
 		UUID me = it.people.get(person);
+		if (this.shape == Shape.ADAPTIVE) {
+			return inTenant(it.id, () -> adaptive(it.id, me, action));
+		}
 		Sql with = new Sql();
 		Sql from = new Sql();
 		if (this.shape == Shape.CANDIDATES) {
@@ -167,6 +172,141 @@ final class SqlEngine implements Engine {
 		return inTenant(it.id, () -> new Page(
 				this.db.query(page.text.toString(), page.values, (rows) -> this.db.uuid(rows, 1)),
 				this.db.query(count.text.toString(), count.values, (rows) -> rows.getLong(1)).getFirst()));
+	}
+
+	/** A person who sees more documents than this gets the page by walking newest first. */
+	private static final long MANY = 2000;
+
+	/** One department the person heads now, and up to which amount. */
+	private record Headed(UUID dept, int limit) {
+	}
+
+	/**
+	 * The total is the documents under the headed departments (read from the precomputed table), plus the documents
+	 * reached by a relation that are not among those, minus what a denial takes away.
+	 */
+	private Page adaptive(UUID tenant, UUID me, String action) throws SQLException {
+		boolean byHeadship = action.equals("view") || action.equals("approve");
+		boolean limited = action.equals("approve");
+		List<Headed> headed = byHeadship ? this.db.query(
+				"select dept, amount_limit from assignment where tenant = ? and person = ? and valid_until > ?",
+				List.of(tenant, me, this.model.now), (rows) -> new Headed(this.db.uuid(rows, 1), rows.getInt(2)))
+				: List.of();
+		Sql related = related(action, tenant, me);
+
+		long inScope = 0;
+		if (headed.size() == 1) {
+			inScope = count(new Sql().add("select count(*) from (").add(scopeIds(tenant, headed.get(0), limited))
+				.add(") s"));
+		}
+		else if (!headed.isEmpty()) {
+			inScope = count(new Sql().add("select count(*) from (").add(scopeUnion(tenant, headed, limited)).add(") s"));
+		}
+		long outside = 0;
+		if (related != null) {
+			Sql sql = new Sql().add("select count(*) from (").add(related).add(") r");
+			if (!headed.isEmpty()) {
+				sql.add(" where not ").add(underHeadship(tenant, "r.id", headed, limited));
+			}
+			outside = count(sql);
+		}
+		long denied = 0;
+		long denials = count(new Sql().add("select count(*) from denial where tenant = ? and person = ?", tenant, me));
+		if (denials > 0 && (related != null || !headed.isEmpty())) {
+			Sql sql = new Sql()
+				.add("select count(*) from (select distinct dd.doc as id from denial x join dept_closure c on c.tenant ="
+						+ " x.tenant and c.ancestor = x.dept join doc_dept dd on dd.tenant = c.tenant and dd.dept ="
+						+ " c.descendant where x.tenant = ? and x.person = ?) x where ", tenant, me)
+				.add("(");
+			if (!headed.isEmpty()) {
+				sql.add(underHeadship(tenant, "x.id", headed, limited));
+			}
+			if (related != null) {
+				sql.add(headed.isEmpty() ? "" : " or ")
+					.add("exists (select 1 from doc d where d.tenant = ? and d.id = x.id and ", tenant)
+					.add(relation(action, me))
+					.add(")");
+			}
+			sql.add(")");
+			denied = count(sql);
+		}
+		long total = inScope + outside - denied;
+		if (total == 0) {
+			return new Page(List.of(), 0);
+		}
+
+		Sql page = new Sql();
+		if (total > MANY) {
+			page.add("select d.id from doc d " + (this.db.postgres ? "" : "force index (doc_newest) ")
+					+ "where d.tenant = ? and ", tenant).add(condition(action, me));
+		}
+		else {
+			Sql ids = new Sql();
+			if (!headed.isEmpty()) {
+				ids.add(scopeUnion(tenant, headed, limited));
+			}
+			if (related != null) {
+				ids.add(headed.isEmpty() ? "" : " union ").add(related);
+			}
+			page.add("with ids as (").add(ids).add(") select d.id from ids join doc d on d.tenant = ? and d.id = ids.id"
+					+ " where ", tenant).add(condition(action, me));
+		}
+		page.add(" order by d.created_at desc, d.id desc limit " + PAGE);
+		return new Page(this.db.query(page.text.toString(), page.values, (rows) -> this.db.uuid(rows, 1)), total);
+	}
+
+	private long count(Sql sql) throws SQLException {
+		return this.db.query(sql.text.toString(), sql.values, (rows) -> rows.getLong(1)).getFirst();
+	}
+
+	private static Sql scopeIds(UUID tenant, Headed headed, boolean limited) {
+		Sql sql = new Sql().add("select doc as id from doc_scope where tenant = ? and dept = ?", tenant, headed.dept());
+		return limited ? sql.add(" and amount <= ?", headed.limit()) : sql;
+	}
+
+	private static Sql scopeUnion(UUID tenant, List<Headed> headed, boolean limited) {
+		Sql sql = new Sql();
+		for (int i = 0; i < headed.size(); i++) {
+			sql.add(i == 0 ? "" : " union ").add(scopeIds(tenant, headed.get(i), limited));
+		}
+		return sql;
+	}
+
+	private static Sql underHeadship(UUID tenant, String doc, List<Headed> headed, boolean limited) {
+		Sql sql = new Sql().add("exists (select 1 from doc_scope s where s.tenant = ? and s.doc = " + doc + " and (",
+				tenant);
+		for (int i = 0; i < headed.size(); i++) {
+			sql.add(i == 0 ? "" : " or ").add("(s.dept = ?", headed.get(i).dept());
+			if (limited) {
+				sql.add(" and s.amount <= ?", headed.get(i).limit());
+			}
+			sql.add(")");
+		}
+		return sql.add("))");
+	}
+
+	/** The documents a relation of the person reaches for this action, or null when no relation does. */
+	private static Sql related(String action, UUID tenant, UUID me) {
+		String authored = "select id from doc where tenant = ? and author = ?";
+		String reviewed = "select doc as id from doc_reviewer where tenant = ? and person = ?";
+		String managed = "select w.id as id from person p join doc w on w.tenant = p.tenant and w.author = p.id"
+				+ " where p.tenant = ? and p.manager = ?";
+		return switch (action) {
+			case "view" -> new Sql().add(authored, tenant, me).add(" union ").add(reviewed, tenant, me).add(" union ")
+				.add(managed, tenant, me);
+			case "reject" -> new Sql().add(reviewed, tenant, me);
+			case "approve_as_manager" -> new Sql().add(managed, tenant, me);
+			default -> null;
+		};
+	}
+
+	/** The same relations, as a condition on the document {@code d}. */
+	private static Sql relation(String action, UUID me) {
+		return switch (action) {
+			case "view" -> new Sql().add("(d.author = ? or ", me).add(reviews(me)).add(" or ").add(manages(me)).add(")");
+			case "reject" -> reviews(me);
+			default -> manages(me);
+		};
 	}
 
 	@FunctionalInterface
