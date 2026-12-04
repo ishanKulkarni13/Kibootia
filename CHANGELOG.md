@@ -22,12 +22,23 @@ First release in preparation (milestone 6). What is in `main` so far:
   start that refuses to fall back to localhost (ADR 0063).
 - CI: coverage reports, CodeQL, dependency review, a software bill of materials per image, infrastructure and documentation
   checks, every action pinned to an upstream commit (ADR 0061).
+- A dashboard in the local Grafana for the metrics the application defines.
 - Administration: a screen for failed events, deny grants in the role editor, and actions only the system performs
   (ADR 0067).
 - The Apache License, Version 2.0 ([ADR 0068](kibootia-docs/decisions/0068-apache-2-0-licence.md)).
 
 ### Upgrade
 
+- `platform.directory.UserDirectory` is gone: `access` and `audit` each declare what they need to know about users
+  (`UserAccounts`, `ActorNames`), and `identity` implements both.
+- A module declares its own rate limits (`RateLimitProvider`) in place of the `RateLimitCategory` enum, and a limit
+  that names none stops the application. The settings and metric tags are unchanged.
+- A module that needs a setting at startup says so with a `RequiredSettings` bean listed in
+  `META-INF/spring.factories`.
+- What every feature that keeps a file does the same way is in `platform.files.Attachments` and `FileView`.
+- The frontend takes permission names from `src/lib/permissions.gen.ts`, which `pnpm api:generate` writes from
+  `backend/permissions.json`. The shared parts of the page shell are in `src/components/shell`.
+- The local `lgtm` container mounts `infra/grafana`; recreate it (`pnpm infra:up`) to see the dashboard.
 - `Authorization.require`, `can` and `decide` without a record throw for an action on a record. Pass the record, or use
   `requireFilter`, `requireForSomeRecords` or `canForSomeRecords`. A `PolicyDecisionPoint` must implement `isOnRecord`.
 - A role that gave user management or role assignment to people who are not administrators no longer lets them act

@@ -4,9 +4,9 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
-> **Implementation:** partly observed, not verified in CI. Both applications export traces over OTLP to Grafana LGTM; a single trace was seen in Tempo covering the Next.js proxy call and the Spring request, with the Spring span as a child of the Next.js `fetch` span (locally, 2026-11-09). Both print JSON logs carrying the trace ID. **Gap:** OTLP log export is not wired, in Spring or Next.js, so logs reach Grafana only through the console (OQ-42). Metrics from Spring are exported over OTLP; nothing is scraped.
+> **Implementation:** partly built. Both applications export traces over OTLP to Grafana LGTM; a single trace was seen in Tempo covering the Next.js proxy call and the Spring request, with the Spring span as a child of the Next.js `fetch` span (locally, 2026-11-09). Both print JSON logs carrying the trace ID, and logs are not exported over OTLP (see Requirements). Metrics from Spring are exported over OTLP and shown on a local dashboard; no alert rule is written. What was verified is in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decision: [ADR 0030](../../decisions/0030-otlp-telemetry-and-local-lgtm.md).
 
@@ -48,7 +48,16 @@ Besides what Spring Boot and Micrometer report, the application counts what a pe
 | `kibootia.retention.removed` | counter | `purge` | Rows each retention purge removed |
 | `kibootia.retention.failures` | counter | `purge` | Runs of a retention purge that failed |
 
-Not yet shown in a Grafana dashboard: the metrics are tested to be recorded, and a local stack with `observability` on exports them, but no dashboard is provisioned and no alert rule is written.
+The local Grafana loads a dashboard named Kibootia ([`infra/grafana/kibootia.json`](../../../infra/grafana/kibootia.json)) with a panel for each of these and one for request time. `node scripts/check-metrics.mjs --throwaway-stack` causes each metric and asks Prometheus for it; it changes the stack it runs against, so CI runs it on the stack of the end-to-end tests. No alert rule is written.
+
+## Throughput baseline
+
+`node scripts/throughput-baseline.mjs` signs the demo user in and calls two read requests from 20 callers for 30 seconds each. It compares one change with another on the same machine; it says nothing about production. Observed locally on 2026-12-04 (the whole stack in containers on one laptop, 12 threads of an Intel Core i5-12450H, 16 GiB):
+
+| Request | Requests per second | p50 | p95 | p99 | Failed |
+|---|---|---|---|---|---|
+| `GET /api/v1/me` | 645 | 28.2 ms | 54.0 ms | 76.5 ms | 0 |
+| `GET /api/v1/notes` (no notes) | 1020 | 17.2 ms | 37.3 ms | 57.7 ms | 0 |
 
 ## Local and production
 

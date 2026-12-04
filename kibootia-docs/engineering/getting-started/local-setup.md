@@ -38,7 +38,7 @@ To start again from nothing, `pnpm reset` removes every local volume (databases,
 | API | <http://localhost:8080> (every endpoint needs a token) |
 | API health | <http://127.0.0.1:8090/actuator/health> (management port, this machine only) |
 | Keycloak | <http://localhost:8180> (realm `kibootia`; administrator `admin`, password `KEYCLOAK_ADMIN_PASSWORD`) |
-| Grafana | <http://localhost:3001> (traces in Tempo; the default login is `admin` / `admin`) |
+| Grafana | <http://localhost:3001> (traces in Tempo, the application's metrics on the dashboard named Kibootia; the default login is `admin` / `admin`) |
 | Mailpit | <http://localhost:8025> |
 | Adminer | <http://localhost:8081> (server `mysql`) |
 | MySQL | `localhost:3307` |
