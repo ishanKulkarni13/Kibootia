@@ -209,9 +209,14 @@ class JpaRoleStore implements RoleStore {
 	@Override
 	public Set<UUID> roleIdsOf(UUID userId) {
 		return new LinkedHashSet<>(this.jdbc
-			.sql("select role_id from role_assignment where tenant_id = :tenant and user_id = :user")
+			.sql("""
+				select role_id from role_assignment where tenant_id = :tenant and user_id = :user
+				  and scope_node_id = tenant_id and suspended_at is null
+				  and (valid_from is null or valid_from <= :now) and (valid_until is null or valid_until > :now)
+				""")
 			.param("tenant", tenant())
 			.param("user", UuidBytes.toBytes(userId))
+			.param("now", now())
 			.query((rs, row) -> uuid(rs, "role_id"))
 			.list());
 	}
@@ -223,7 +228,12 @@ class JpaRoleStore implements RoleStore {
 			return result;
 		}
 		this.jdbc
-			.sql("select user_id, role_id from role_assignment where tenant_id = :tenant and user_id in (:users)")
+			.sql("""
+				select user_id, role_id from role_assignment where tenant_id = :tenant and user_id in (:users)
+				  and scope_node_id = tenant_id and suspended_at is null
+				  and (valid_from is null or valid_from <= :now) and (valid_until is null or valid_until > :now)
+				""")
+			.param("now", now())
 			.param("tenant", tenant())
 			.param("users", userIds.stream().map(UuidBytes::toBytes).toList())
 			.query((rs, row) -> {
@@ -237,7 +247,7 @@ class JpaRoleStore implements RoleStore {
 	@Override
 	public List<UUID> holdersOf(UUID roleId) {
 		return this.jdbc
-			.sql("select user_id from role_assignment where tenant_id = :tenant and role_id = :role")
+			.sql("select distinct user_id from role_assignment where tenant_id = :tenant and role_id = :role")
 			.param("tenant", tenant())
 			.param("role", UuidBytes.toBytes(roleId))
 			.query((rs, row) -> uuid(rs, "user_id"))
@@ -253,7 +263,7 @@ class JpaRoleStore implements RoleStore {
 			.param("tenant", tenant())
 			.param("user", UuidBytes.toBytes(userId))
 			.param("role", UuidBytes.toBytes(roleId))
-			.param("at", LocalDateTime.ofInstant(this.clock.instant(), ZoneOffset.UTC))
+			.param("at", now())
 			.param("by", UuidBytes.toBytes(assignedBy))
 			.update();
 	}
@@ -261,7 +271,10 @@ class JpaRoleStore implements RoleStore {
 	@Override
 	public void unassign(UUID userId, UUID roleId) {
 		this.jdbc
-			.sql("delete from role_assignment where tenant_id = :tenant and user_id = :user and role_id = :role")
+			.sql("""
+				delete from role_assignment
+				where tenant_id = :tenant and user_id = :user and role_id = :role and scope_node_id = tenant_id
+				""")
 			.param("tenant", tenant())
 			.param("user", UuidBytes.toBytes(userId))
 			.param("role", UuidBytes.toBytes(roleId))
@@ -295,7 +308,7 @@ class JpaRoleStore implements RoleStore {
 			.list();
 		Map<UUID, Integer> holders = new HashMap<>();
 		this.jdbc.sql("""
-				select role_id, count(*) as holders from role_assignment
+				select role_id, count(distinct user_id) as holders from role_assignment
 				where tenant_id = :tenant and role_id in (:ids) group by role_id
 				""")
 			.param("tenant", tenant())
@@ -370,6 +383,10 @@ class JpaRoleStore implements RoleStore {
 		Set<Grant> added = new LinkedHashSet<>(grants);
 		added.removeAll(current);
 		insertGrants(roleId, added);
+	}
+
+	private LocalDateTime now() {
+		return LocalDateTime.ofInstant(this.clock.instant(), ZoneOffset.UTC);
 	}
 
 	private static byte[] tenant() {

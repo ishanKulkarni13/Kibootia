@@ -60,9 +60,8 @@ class TwoInstancesIT extends AdminApiTest {
 		get(user(ALICE), "/api/v1/roles").andExpect(status().isOk());
 	}
 
-	private static java.util.Set<String> actions(java.util.Set<com.kibootia.backend.platform.authorization.Grant> grants) {
-		return grants.stream().map(com.kibootia.backend.platform.authorization.Grant::action)
-			.collect(java.util.stream.Collectors.toSet());
+	private static java.util.Set<String> actions(java.util.Set<com.kibootia.backend.access.domain.HeldGrant> grants) {
+		return grants.stream().map((held) -> held.grant().action()).collect(java.util.stream.Collectors.toSet());
 	}
 
 	private void makeAdminThroughApi(UUID user) throws Exception {

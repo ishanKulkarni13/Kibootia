@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
+import com.kibootia.backend.access.domain.HeldGrants;
 import com.kibootia.backend.access.domain.PermissionRegistry;
 import com.kibootia.backend.access.domain.PermissionSource;
 import com.kibootia.backend.platform.authorization.Grant;
@@ -53,7 +54,7 @@ public class GrantedPermissions {
 			Set<Grant> held = new LinkedHashSet<>(registry.userRoleGrants());
 			held.addAll(GRANTED);
 			held.removeIf((grant) -> REVOKED.contains(grant.action()));
-			return held;
+			return HeldGrants.everywhere(held);
 		};
 	}
 

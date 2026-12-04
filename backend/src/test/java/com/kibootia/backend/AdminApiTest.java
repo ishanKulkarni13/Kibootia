@@ -86,6 +86,10 @@ public abstract class AdminApiTest {
 			throw new AssertionError("Another system was called while a database transaction was open: " + inTransaction);
 		}
 		this.jdbc.update("delete from role_assignment");
+		// Every scope node but the organizations themselves; the parent links are cut first, so that no order matters.
+		this.jdbc.update("delete from scope_node_ancestor where descendant <> tenant_id");
+		this.jdbc.update("update scope_node set parent_id = null where id <> tenant_id");
+		this.jdbc.update("delete from scope_node where id <> tenant_id");
 		this.jdbc.update("delete from role_permission");
 		this.jdbc.update("delete from role_permission_seed");
 		this.jdbc.update("delete from role");

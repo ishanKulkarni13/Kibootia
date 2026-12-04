@@ -1,10 +1,12 @@
 package com.kibootia.backend.access.domain;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -69,7 +71,9 @@ class DefaultDecisionPointTest {
 	}
 
 	static DefaultDecisionPoint pointFor(Set<Grant> held, ResourceRule... rules) {
-		return new DefaultDecisionPoint(REGISTRY, (user) -> held, List.of(rules));
+		return new DefaultDecisionPoint(REGISTRY,
+				(user) -> held.stream().map(HeldGrant::forTheOrganization).collect(Collectors.toCollection(LinkedHashSet::new)),
+				List.of(rules));
 	}
 
 	/** A rule that objects to every action on widgets, or to none. */
@@ -296,7 +300,9 @@ class DefaultDecisionPointTest {
 		@DisplayName("holds nothing, even what the user role grants")
 		void holdsNothing() {
 			DefaultDecisionPoint point = new DefaultDecisionPoint(this.registry,
-					(user) -> Set.of(OWN_UPDATES, ALL_UPDATES, Grant.allow(BEFORE, Reach.owner())), List.of());
+					(user) -> HeldGrants.everywhere(
+							List.of(OWN_UPDATES, ALL_UPDATES, Grant.allow(BEFORE, Reach.owner()))),
+					List.of());
 			assertThat(point.filter(unverified(), UPDATE)).isEqualTo(AccessFilter.NOTHING);
 			Decision decision = point.decide(unverified(), UPDATE, widget(ALICE, TENANT));
 			assertThat(decision.allowed()).isFalse();
@@ -307,7 +313,7 @@ class DefaultDecisionPointTest {
 		@DisplayName("holds an action marked as allowed before verification")
 		void holdsMarkedPermission() {
 			DefaultDecisionPoint point = new DefaultDecisionPoint(this.registry,
-					(user) -> Set.of(Grant.allow(BEFORE, Reach.owner())), List.of());
+					(user) -> HeldGrants.everywhere(List.of(Grant.allow(BEFORE, Reach.owner()))), List.of());
 			assertThat(point.filter(unverified(), BEFORE)).isEqualTo(AccessFilter.relatedTo(ResourceRef.OWNER, ALICE));
 		}
 
