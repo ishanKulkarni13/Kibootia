@@ -10,6 +10,7 @@ import { PERMISSION } from "@/lib/permissions.gen";
 export const ADMIN_SECTIONS = [
   { href: "/admin/users", label: "Users", permission: PERMISSION.IDENTITY_PROFILES_VIEW },
   { href: "/admin/roles", label: "Roles", permission: PERMISSION.ACCESS_ROLES_VIEW },
+  { href: "/admin/places", label: "Places", permission: PERMISSION.ACCESS_SCOPES_VIEW },
   { href: "/admin/audit", label: "Audit log", permission: PERMISSION.AUDIT_ENTRIES_VIEW },
   { href: "/admin/failed-events", label: "Failed events", permission: PERMISSION.AUDIT_FAILED_EVENTS_VIEW },
 ] as const;
