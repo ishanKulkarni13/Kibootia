@@ -5,6 +5,8 @@ export const PERMISSION = {
   ACCESS_ROLES_ASSIGN: "access.roles.assign",
   ACCESS_ROLES_MANAGE: "access.roles.manage",
   ACCESS_ROLES_VIEW: "access.roles.view",
+  ACCESS_SCOPES_MANAGE: "access.scopes.manage",
+  ACCESS_SCOPES_VIEW: "access.scopes.view",
   AUDIT_ENTRIES_VIEW: "audit.entries.view",
   AUDIT_FAILED_EVENTS_RETRY: "audit.failed-events.retry",
   AUDIT_FAILED_EVENTS_VIEW: "audit.failed-events.view",

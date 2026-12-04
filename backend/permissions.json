@@ -2,6 +2,8 @@
   "access.roles.assign",
   "access.roles.manage",
   "access.roles.view",
+  "access.scopes.manage",
+  "access.scopes.view",
   "audit.entries.view",
   "audit.failed-events.retry",
   "audit.failed-events.view",
