@@ -7,6 +7,7 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AssignmentsPanel } from "@/features/access/AssignmentsPanel";
 import { UserRolesEditor } from "@/features/access/UserRolesEditor";
 import { type UserAction, useUser, useUserAction } from "@/features/identity/api";
 import { usePermissions } from "@/lib/permissions";
@@ -106,6 +107,18 @@ export function UserDetailScreen({ id }: { id: string }) {
               </CardHeader>
               <CardContent>
                 <UserRolesEditor userId={user.data.id} />
+              </CardContent>
+            </Card>
+          )}
+
+          {has(PERMISSION.ACCESS_ROLES_VIEW) && user.data.state !== "DELETED" && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Where and until when</CardTitle>
+                <CardDescription>Each role with the place it applies to and its period.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <AssignmentsPanel userId={user.data.id} />
               </CardContent>
             </Card>
           )}
