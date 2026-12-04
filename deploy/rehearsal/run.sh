@@ -103,9 +103,11 @@ published="$(docker ps --filter label=com.docker.compose.project=kibootia-prod -
 echo "ok   only 80 and 443 are open to the network"
 
 step "Too many requests are refused by the proxy"
-codes="$(for _ in $(seq 200); do echo; done | xargs -P 20 -I{} \
+# xargs skips blank lines, so each request needs a line with something on it.
+codes="$(seq 200 | xargs -P 20 -I{} \
   curl --silent --insecure --max-time 20 --resolve "$AUTH_DOMAIN:443:127.0.0.1" --output /dev/null \
   --write-out '%{http_code}\n' "https://$AUTH_DOMAIN/realms/kibootia/.well-known/openid-configuration" || true)"
+[ "$(grep -c . <<< "$codes")" -eq 200 ] || fail "not all of the 200 requests were sent"
 grep -q '^429$' <<< "$codes" || fail "200 requests at once were all accepted"
 echo "ok   $(grep -c '^429$' <<< "$codes") of 200 were refused with 429"
 
