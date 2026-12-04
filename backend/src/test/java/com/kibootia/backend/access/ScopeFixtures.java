@@ -15,7 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -132,7 +133,7 @@ public class ScopeFixtures {
 		}
 
 		@GetMapping
-		public Listing list() {
+		public Listing list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
 			AccessFilter filter = this.authorization.requireFilter(VIEW);
 			ScopeConditions.Condition condition = this.conditions.condition(filter,
 					new ScopeConditions.Records("b.tenant_id", "b.id", "test_binder_scope"),
@@ -142,11 +143,30 @@ public class ScopeFixtures {
 			parameters.put("tenant", bytes(TenantContext.require()));
 			String where = " from test_binder b where b.tenant_id = :tenant and " + condition.sql();
 			long total = this.jdbc.sql("select count(*)" + where).params(parameters).query(Long.class).single();
-			List<String> titles = this.jdbc.sql("select b.title" + where + " order by b.title")
+			parameters.put("size", size);
+			parameters.put("offset", page * size);
+			List<String> titles = this.jdbc.sql("select b.title" + where + " order by b.title limit :size offset :offset")
 				.params(parameters)
 				.query(String.class)
 				.list();
 			return new Listing(total, titles);
+		}
+
+		/** What a filter's drop-down offers: the writers among the records the caller may see, through the same filter. */
+		@GetMapping("/writers")
+		public List<String> writers() {
+			AccessFilter filter = this.authorization.requireFilter(VIEW);
+			ScopeConditions.Condition condition = this.conditions.condition(filter,
+					new ScopeConditions.Records("b.tenant_id", "b.id", "test_binder_scope"),
+					(related) -> new ScopeConditions.Condition("b.owner_id = :subject",
+							Map.of("subject", bytes(related.subject()))));
+			Map<String, Object> parameters = new LinkedHashMap<>(condition.parameters());
+			parameters.put("tenant", bytes(TenantContext.require()));
+			return this.jdbc
+				.sql("select distinct b.owner_id from test_binder b where b.tenant_id = :tenant and " + condition.sql())
+				.params(parameters)
+				.query((rs, row) -> UuidBytes.fromBytes(rs.getBytes(1)).toString())
+				.list();
 		}
 
 		@GetMapping("/{id}")
