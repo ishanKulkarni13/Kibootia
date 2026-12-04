@@ -27,6 +27,7 @@ import com.kibootia.backend.identity.application.profile.AvatarService;
 import com.kibootia.backend.identity.application.profile.AvatarSize;
 import com.kibootia.backend.identity.application.profile.ProfileService;
 import com.kibootia.backend.platform.errors.ApiException;
+import com.kibootia.backend.platform.files.FileView;
 
 /**
  * Avatars (ADR 0029, ADR 0041). Uploads and downloads stream browser, Next.js server, this application, storage; the
@@ -70,14 +71,14 @@ class AvatarController {
 	ResponseEntity<InputStreamResource> view(@PathVariable UUID id,
 			@RequestParam(defaultValue = "LARGE") AvatarSize size,
 			@RequestHeader(name = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
-		AvatarService.View view = this.avatars.view(id, size, ifNoneMatch)
+		FileView view = this.avatars.view(id, size, ifNoneMatch)
 			.orElseThrow(() -> ApiException.notFound(AvatarService.NOT_FOUND, "This user has no avatar."));
 		return switch (view) {
-			case AvatarService.NotModified notModified -> ResponseEntity.status(HttpStatus.NOT_MODIFIED)
+			case FileView.NotModified notModified -> ResponseEntity.status(HttpStatus.NOT_MODIFIED)
 				.eTag(notModified.etag())
 				.cacheControl(CacheControl.noCache().cachePrivate())
 				.build();
-			case AvatarService.Image image -> ResponseEntity.ok()
+			case FileView.Image image -> ResponseEntity.ok()
 				.contentType(MediaType.IMAGE_PNG)
 				.contentLength(image.content().length())
 				.eTag(image.etag())
