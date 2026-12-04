@@ -4,13 +4,13 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** stored roles, the editable role model, email verification and the safeguards are verified. Contract version 2 (decisions with reasons, access filters, narrowing rules, decision records) is observed on branch `m-7`. The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
 Decisions: [ADR 0009](../../decisions/0009-role-based-authorization-first.md), [ADR 0025](../../decisions/0025-identity-and-authorization-data-split.md), [ADR 0027](../../decisions/0027-central-authorization-decision-point.md), [ADR 0041](../../decisions/0041-user-lifecycle-and-account-model.md), [ADR 0044](../../decisions/0044-authorization-enforcement-conventions.md).
 
-This document describes authorization **as it is built today**. What it must become is in the [authorization requirements](../../product/requirements/authorization/README.md); how far the code is from them is in their [traceability](../../product/requirements/authorization/traceability.md); the contract below is [ADR 0055](../../decisions/0055-authorization-decision-contract.md), accepted and built (milestone 7); the grant model of [ADR 0054](../../decisions/0054-authorization-domain-model.md) is built too (milestone 8); scoped assignments are next (milestone 9).
+This document describes authorization **as it is built today**. What it must become is in the [authorization requirements](../../product/requirements/authorization/README.md); how far the code is from them is in their [traceability](../../product/requirements/authorization/traceability.md); the contract below is [ADR 0055](../../decisions/0055-authorization-decision-contract.md), accepted and built (milestone 7); the grant model of [ADR 0054](../../decisions/0054-authorization-domain-model.md) is built too (milestone 8); scoped assignments are built too (milestone 9, [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md)).
 
 ## Principles (owner decisions)
 
@@ -45,6 +45,18 @@ Every protected operation asks the [policy decision point](../../shared/glossary
 **The combination rule.** Default deny. An undeclared action is a programming error and throws. The system may act in its own tenant. An unverified user holds only actions marked for it. The user's grants for the action are collected from all their roles; a deny grant decides; an allow reaches either every record of the tenant or the records to which the user has its relation. A record of another tenant is refused. Then every module rule (`ResourceRule`) that applies is consulted: a rule can only **narrow**, never allow what grants refused, and a rule that throws refuses as `evaluation_error`, logged at error level.
 
 The decision point is a port, so an external engine can replace the Java evaluation, provided it returns a decision with a reason and an access filter ([ADR 0056](../../decisions/0056-authorization-evaluation-engine.md)).
+
+## Places and scoped assignments
+
+Built in [milestone 9](../../product/roadmap/milestone-9-scoped-assignments.md); the rules and their reasons are [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md). The switch `kibootia.access.scopes-enabled` is off by default ([recipe](../../recipes/enable-scoped-assignments.md)).
+
+- An [assignment](../../shared/glossary/assignment.md) gives a user a role at a [scope node](../../shared/glossary/scope-node.md), optionally from a start to an end, and can be suspended. Validity is read when a decision is made.
+- Applications declare the kinds of place; Kibootia ships none, so as delivered every role is for the whole organization.
+- A record may lie in several places. An allow at a place reaches it if one of them is that place, or lies below it and the kind passes roles down; a deny at a place always reaches everything below.
+- A question that names no record, or a record in no place, counts only roles for the whole organization.
+- A place may be cut off from above: roles for every record given higher up stop there. Actions kept for administrators still pass.
+- Roles at places are given and removed by those who may assign roles there or above, and only with what they hold themselves.
+- `GET /api/v1/users/{userId}/access` explains which roles give or take away an action at a place.
 
 ## External guardrails
 

@@ -4,7 +4,7 @@
 - **Module:** shared
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-08
+- **Last updated:** 2026-12-04
 
 > **Implementation:** not applicable (index).
 
@@ -12,6 +12,7 @@
 |---|---|
 | [adapter](adapter.md) | Infrastructure code that implements a port |
 | [application-module](application-module.md) | A sub-package of the root package with a public contract and private internals |
+| [assignment](assignment.md) | One user holding one role at one place, for a period |
 | [authorization-scope](authorization-scope.md) | The access filter: which records a caller may see or change |
 | [backend-for-frontend](backend-for-frontend.md) | The Next.js server that signs users in and holds their tokens |
 | [capability-tier](capability-tier.md) | Core, default-on, optional, recipe or future |
@@ -29,6 +30,7 @@
 | [recipe](recipe.md) | A guide for integrating an optional technology |
 | [resource-server](resource-server.md) | A backend that validates bearer access tokens |
 | [resource-type](resource-type.md) | A kind of record a module protects, with the relations it can carry |
+| [scope-node](scope-node.md) | One part of an organization, such as a department |
 | [soft-delete](soft-delete.md) | Marking a record deleted, restorable until a retention purge |
 | [tenant](tenant.md) | One customer organization served by an application |
 | [transactional-outbox](transactional-outbox.md) | Events saved in the same transaction as the change, delivered afterwards |

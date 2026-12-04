@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** verified for the backend and the frontend unit tests. The notes end-to-end story passed (2026-11-24), so the browser path of the example is verified too ([verification standard](../testing/verification-standard.md)). The CI runs are in [implementation status](../../product/roadmap/implementation-status.md).
 
@@ -37,6 +37,7 @@ In the use cases (`NoteService`):
 - a list asks `authorization.requireFilter(...)` and turns the access filter into its query, so paging stays correct. A store that understands only ownership calls `filter.ownerOnly()`, which refuses any filter shape it does not know;
 - a rule grants cannot express (a locked record) is a `ResourceRule` bean. It can only narrow what grants allow;
 - a permission whose every use should be reviewable (purging, erasing) is declared `.asSensitive()`, so its allowed uses are written as decision records too.
+- records that belong to parts of the organization: declare the kinds of place in your `PermissionProvider`, the resource type with `.inScopes()`, keep each record's places in a table of your module, and build the list condition with `ScopeConditions` ([recipe](../../recipes/enable-scoped-assignments.md)). Notes does not do this;
 
 Every public method of a use-case class needs one of these or `@NoAuthorization("reason")`; ArchUnit rule 7 fails the build otherwise.
 
