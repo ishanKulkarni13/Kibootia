@@ -1,0 +1,7 @@
+# Tells the local Grafana (the lgtm container) where Kibootia's dashboard is. Local development only.
+apiVersion: 1
+providers:
+  - name: kibootia
+    type: file
+    options:
+      path: /otel-lgtm/kibootia-dashboards

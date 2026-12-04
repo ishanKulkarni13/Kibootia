@@ -285,6 +285,10 @@ jobs:
         run: pnpm --filter kibootia-frontend exec playwright install --with-deps chromium
       - name: Run the sign-in test
         run: pnpm --filter kibootia-frontend test:e2e
+      # Every metric the application defines must reach the local Grafana and its dashboard (milestone 5.1). The runner's
+      # stack is thrown away afterwards, which this check needs.
+      - name: Check that the application's metrics reach the dashboard
+        run: node scripts/check-metrics.mjs --throwaway-stack
       - name: Show container logs after a failure
         if: failure()
         run: docker compose --profile "*" logs --no-color --tail 200
