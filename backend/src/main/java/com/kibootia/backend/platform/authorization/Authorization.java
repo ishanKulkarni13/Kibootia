@@ -1,5 +1,6 @@
 package com.kibootia.backend.platform.authorization;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -58,6 +59,11 @@ public class Authorization {
 
 			@Override
 			public Decision decide(Principal principal, String action, ResourceRef resource) {
+				return Decision.of(Reason.NO_DECISION_POINT);
+			}
+
+			@Override
+			public Decision decideIn(Principal principal, String action, UUID scopeNode) {
 				return Decision.of(Reason.NO_DECISION_POINT);
 			}
 
@@ -125,6 +131,26 @@ public class Authorization {
 		if (!decision.allowed()) {
 			throw denied(action);
 		}
+	}
+
+	/**
+	 * Refuses with 403 unless the principal may perform an action on the collection inside the scope node, for example
+	 * create a record in a department. To put a record into several nodes, ask for each.
+	 */
+	public void requireIn(String action, UUID scopeNode) {
+		if (!canIn(action, scopeNode)) {
+			throw denied(action);
+		}
+	}
+
+	/** Whether the principal may perform an action on the collection inside the scope node. */
+	public boolean canIn(String action, UUID scopeNode) {
+		requireNotOnRecord(action);
+		Objects.requireNonNull(scopeNode, "scopeNode");
+		Principal principal = principal();
+		Decision decision = this.decisionPoint.decideIn(principal, action, scopeNode);
+		this.recorder.record(principal, action, null, decision, this.decisionPoint.isSensitive(action));
+		return decision.allowed();
 	}
 
 	public void require(String action, Resource resource) {

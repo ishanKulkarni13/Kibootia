@@ -1,5 +1,7 @@
 package com.kibootia.backend.platform.authorization;
 
+import java.util.UUID;
+
 /**
  * The one place that answers authorization questions (ADR 0027, contract version 2 of ADR 0055). The {@code access}
  * module implements it in Java; an external engine can replace it, which is why it is a port. Modules do not call it
@@ -18,6 +20,12 @@ public interface PolicyDecisionPoint {
 	 *        alone
 	 */
 	Decision decide(Principal principal, String action, ResourceRef resource);
+
+	/**
+	 * May the principal perform an action on the collection <em>inside a scope node</em>, for example create a record in
+	 * a department? Roles given at the node, above it where the node inherits, and for the whole organization count.
+	 */
+	Decision decideIn(Principal principal, String action, UUID scopeNode);
 
 	/** Which records the principal may perform the action on, for a list. */
 	AccessFilter filter(Principal principal, String action);

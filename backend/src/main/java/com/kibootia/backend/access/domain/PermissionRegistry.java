@@ -15,6 +15,7 @@ import com.kibootia.backend.platform.authorization.Grant;
 import com.kibootia.backend.platform.authorization.Permission;
 import com.kibootia.backend.platform.authorization.Reach;
 import com.kibootia.backend.platform.authorization.ResourceType;
+import com.kibootia.backend.platform.authorization.ScopeType;
 
 /**
  * Every action and resource type the modules declare in code (ADR 0044, ADR 0054), collected at startup. The role editor
@@ -34,12 +35,35 @@ public final class PermissionRegistry {
 
 	private final Map<String, ResourceType> types = new LinkedHashMap<>();
 
+	private final Map<String, ScopeType> scopeTypes = new LinkedHashMap<>();
+
 	public PermissionRegistry(Collection<Permission> permissions) {
 		this(permissions, List.of());
 	}
 
 	public PermissionRegistry(Collection<Permission> permissions, Collection<ResourceType> resourceTypes) {
+		this(permissions, resourceTypes, List.of());
+	}
+
+	public PermissionRegistry(Collection<Permission> permissions, Collection<ResourceType> resourceTypes,
+			Collection<ScopeType> declaredScopeTypes) {
 		List<String> problems = new ArrayList<>();
+		for (ScopeType type : declaredScopeTypes) {
+			if (!TYPE.matcher(type.name()).matches()) {
+				problems.add("scope type '" + type.name() + "' is not named <module>.<kind>");
+			}
+			if (this.scopeTypes.putIfAbsent(type.name(), type) != null) {
+				problems.add("scope type '" + type.name() + "' is declared more than once");
+			}
+		}
+		for (ScopeType type : this.scopeTypes.values()) {
+			for (String parent : type.parents()) {
+				if (!ScopeType.ROOT.equals(parent) && !this.scopeTypes.containsKey(parent)) {
+					problems.add("scope type '" + type.name() + "' may be placed under '" + parent
+							+ "', which no module declares");
+				}
+			}
+		}
 		for (ResourceType type : resourceTypes) {
 			if (!TYPE.matcher(type.name()).matches()) {
 				problems.add("resource type '" + type.name() + "' is not named <module>.<resource>");
@@ -95,6 +119,30 @@ public final class PermissionRegistry {
 
 	public Collection<ResourceType> resourceTypes() {
 		return Collections.unmodifiableCollection(this.types.values());
+	}
+
+	public Collection<ScopeType> scopeTypes() {
+		return Collections.unmodifiableCollection(this.scopeTypes.values());
+	}
+
+	public Optional<ScopeType> scopeType(String name) {
+		return Optional.ofNullable(this.scopeTypes.get(name));
+	}
+
+	/** Whether the action is about records that can lie in scope nodes. */
+	public boolean isScopedAction(String name) {
+		Permission permission = this.byName.get(name);
+		if (permission == null || !permission.isOnRecord()) {
+			return false;
+		}
+		ResourceType type = this.types.get(permission.resourceType());
+		return type != null && type.scoped();
+	}
+
+	/** Whether a role given at a node reaches the action further down, where the node's type inherits. */
+	public boolean isInheritedDownScopes(String name) {
+		Permission permission = this.byName.get(name);
+		return permission != null && permission.inheritedDownScopes();
 	}
 
 	public boolean isRegistered(String name) {
