@@ -64,8 +64,10 @@ public class RoleService {
 
 	private final AccessProperties properties;
 
+	private final Holdings holdings;
+
 	RoleService(RoleStore roles, PermissionRegistry registry, Authorization authorization, Administrators administrators,
-			AuditLog auditLog, RateLimiter rateLimiter, AccessProperties properties) {
+			AuditLog auditLog, RateLimiter rateLimiter, AccessProperties properties, Holdings holdings) {
 		this.roles = roles;
 		this.registry = registry;
 		this.authorization = authorization;
@@ -73,6 +75,7 @@ public class RoleService {
 		this.auditLog = auditLog;
 		this.rateLimiter = rateLimiter;
 		this.properties = properties;
+		this.holdings = holdings;
 	}
 
 	/**
@@ -111,7 +114,7 @@ public class RoleService {
 		this.rateLimiter.acquire(AccessRateLimits.ADMIN_ACTIONS);
 		String name = validName(role.name());
 		Set<Grant> grants = validGrants(role.grants(), Set.of());
-		Grantable.requireHeld(this.authorization, grants);
+		Grantable.requireHeld(this.authorization, this.holdings, grants);
 		if (this.roles.nameInUse(name, null)) {
 			throw nameInUse();
 		}
@@ -138,10 +141,10 @@ public class RoleService {
 		Set<Grant> grants = validGrants(changes.grants(), current.grants());
 		Set<Grant> added = difference(grants, current.grants());
 		Set<Grant> removed = difference(current.grants(), grants);
-		Grantable.requireHeld(this.authorization, added);
+		Grantable.requireHeld(this.authorization, this.holdings, added);
 		// Taking a grant out of a role is checked like putting it in; an administrator may always take one out.
 		if (!removed.isEmpty() && !this.administrators.callerIsAdministrator()) {
-			Grantable.requireHeld(this.authorization, removed.stream().filter(this.registry::isValid).toList());
+			Grantable.requireHeld(this.authorization, this.holdings, removed.stream().filter(this.registry::isValid).toList());
 		}
 		if (added.stream().anyMatch((grant) -> !grant.allows())
 				&& this.administrators.includesAdministrator(this.roles.holdersOf(id))) {

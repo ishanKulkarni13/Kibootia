@@ -65,8 +65,13 @@ public class RoleAssignmentService implements RoleAssignments {
 
 	private final RateLimiter rateLimiter;
 
+	private final Holdings holdings;
+
+	private final AssignmentStore assignments;
+
 	RoleAssignmentService(RoleStore roles, BuiltInRoles builtIns, PermissionRegistry registry, UserAccounts users,
-			Authorization authorization, Administrators administrators, AuditLog auditLog, RateLimiter rateLimiter) {
+			Authorization authorization, Administrators administrators, AuditLog auditLog, RateLimiter rateLimiter,
+			Holdings holdings, AssignmentStore assignments) {
 		this.roles = roles;
 		this.builtIns = builtIns;
 		this.registry = registry;
@@ -75,6 +80,8 @@ public class RoleAssignmentService implements RoleAssignments {
 		this.administrators = administrators;
 		this.auditLog = auditLog;
 		this.rateLimiter = rateLimiter;
+		this.holdings = holdings;
+		this.assignments = assignments;
 	}
 
 	// --- the administration screens -------------------------------------------------------------------------------
@@ -111,7 +118,7 @@ public class RoleAssignmentService implements RoleAssignments {
 		removed.removeAll(wanted.keySet());
 
 		if ((!added.isEmpty() || !removed.isEmpty())
-				&& (current.contains(admin.id()) || wanted.containsKey(admin.id()))) {
+				&& (this.administrators.isAdministrator(userId) || wanted.containsKey(admin.id()))) {
 			this.administrators.requireCallerIsAdministrator(
 					"Only an administrator can change an administrator's roles or make someone an administrator");
 		}
@@ -128,6 +135,8 @@ public class RoleAssignmentService implements RoleAssignments {
 		}
 		UUID actor = this.authorization.currentUserId();
 		for (UUID roleId : added) {
+			// An assignment that was suspended or has ended may still be there: giving the role again starts afresh.
+			this.roles.unassign(userId, roleId);
 			this.roles.assign(userId, roleId, actor);
 			this.auditLog.record(AuditEntry.of("access.role.assigned", "user", userId)
 				.withChange("role", wanted.get(roleId).name()));
@@ -246,9 +255,10 @@ public class RoleAssignmentService implements RoleAssignments {
 	public boolean grantFirstAdministrator(UUID userId) {
 		Role admin = this.builtIns.admin();
 		this.roles.lock(admin.id());
-		if (!this.roles.holdersOf(admin.id()).isEmpty()) {
+		if (!this.assignments.standingOrganizationHolders(admin.id()).isEmpty()) {
 			return false;
 		}
+		this.roles.unassign(userId, admin.id());
 		this.roles.assign(userId, admin.id(), userId);
 		return true;
 	}
@@ -259,7 +269,8 @@ public class RoleAssignmentService implements RoleAssignments {
 	public void ensureNotLastAdministrator(UUID userId) {
 		Role admin = this.builtIns.admin();
 		this.roles.lock(admin.id());
-		List<UUID> holders = this.roles.holdersOf(admin.id());
+		// Only an administrator of the whole organization without an end date is sure to be there tomorrow.
+		List<UUID> holders = this.assignments.standingOrganizationHolders(admin.id());
 		if (!holders.contains(userId)) {
 			return;
 		}
@@ -306,7 +317,7 @@ public class RoleAssignmentService implements RoleAssignments {
 			if (role.builtIn() == Role.BuiltIn.ADMIN) {
 				continue;
 			}
-			Grantable.requireHeld(this.authorization,
+			Grantable.requireHeld(this.authorization, this.holdings,
 					role.grants().stream().filter(this.registry::isValid).toList());
 		}
 	}

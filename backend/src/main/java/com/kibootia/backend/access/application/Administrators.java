@@ -1,7 +1,11 @@
 package com.kibootia.backend.access.application;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
@@ -25,10 +29,23 @@ class Administrators {
 
 	private final Authorization authorization;
 
-	Administrators(RoleStore roles, BuiltInRoles builtIns, Authorization authorization) {
+	private final AssignmentStore assignments;
+
+	private final ScopeStore scopes;
+
+	private final AccessProperties properties;
+
+	private final Clock clock;
+
+	Administrators(RoleStore roles, BuiltInRoles builtIns, Authorization authorization, AssignmentStore assignments,
+			ScopeStore scopes, AccessProperties properties, Clock clock) {
 		this.roles = roles;
 		this.builtIns = builtIns;
 		this.authorization = authorization;
+		this.assignments = assignments;
+		this.scopes = scopes;
+		this.properties = properties;
+		this.clock = clock;
 	}
 
 	/** Locks the administrator role until the transaction ends. */
@@ -36,12 +53,43 @@ class Administrators {
 		this.roles.lock(this.builtIns.admin().id());
 	}
 
+	/**
+	 * Whether the user holds the administrator role anywhere, in force or not: someone suspended or not yet started is
+	 * still protected.
+	 */
 	boolean isAdministrator(UUID userId) {
-		return this.roles.roleIdsOf(userId).contains(this.builtIns.admin().id());
+		return !nodesAdministeredBy(userId).isEmpty();
 	}
 
+	/** The nodes at which the user holds the administrator role, in force or not. */
+	Set<UUID> nodesAdministeredBy(UUID userId) {
+		UUID admin = this.builtIns.admin().id();
+		return this.assignments.ofUser(userId)
+			.stream()
+			.filter((assignment) -> assignment.roleId().equals(admin))
+			.map(Assignment::node)
+			.collect(Collectors.toSet());
+	}
+
+	/** Whether the caller is an administrator of the whole organization now. */
 	boolean callerIsAdministrator() {
-		return isAdministrator(this.authorization.currentUserId());
+		return this.roles.roleIdsOf(this.authorization.currentUserId()).contains(this.builtIns.admin().id());
+	}
+
+	/** Whether the caller is an administrator at the node or above it now. */
+	boolean callerAdministers(UUID node) {
+		if (callerIsAdministrator()) {
+			return true;
+		}
+		if (!this.properties.scopesEnabled()) {
+			return false;
+		}
+		UUID admin = this.builtIns.admin().id();
+		Instant now = this.clock.instant();
+		return this.assignments.ofUser(this.authorization.currentUserId())
+			.stream()
+			.filter((assignment) -> assignment.roleId().equals(admin) && assignment.inForce(now))
+			.anyMatch((assignment) -> this.scopes.isWithin(node, assignment.node()));
 	}
 
 	/** Whether any of the users holds the administrator role. */

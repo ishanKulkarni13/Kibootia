@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.kibootia.backend.access.domain.DefaultDecisionPoint;
+import com.kibootia.backend.access.domain.HeldGrants;
 import com.kibootia.backend.access.domain.PermissionRegistry;
 import com.kibootia.backend.platform.authorization.AccessFilter;
 import com.kibootia.backend.platform.authorization.Grant;
@@ -131,7 +132,8 @@ class LegacyGrantEquivalenceTest {
 		}
 		int compared = 0;
 		for (Set<String> held : everySubset()) {
-			DefaultDecisionPoint point = new DefaultDecisionPoint(REGISTRY, (user) -> converted(held), List.of());
+			DefaultDecisionPoint point = new DefaultDecisionPoint(REGISTRY, (user) -> HeldGrants.everywhere(converted(held)),
+					List.of());
 			for (String action : ACTIONS) {
 				for (Optional<ResourceRef> record : records) {
 					boolean before = legacyCan(held, action, record.orElse(null));

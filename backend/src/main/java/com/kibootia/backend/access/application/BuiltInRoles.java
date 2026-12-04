@@ -43,7 +43,11 @@ class BuiltInRoles implements ApplicationRunner {
 
 	private final TransactionTemplate transactions;
 
-	BuiltInRoles(RoleStore roles, PermissionRegistry registry, PlatformTransactionManager transactionManager) {
+	private final ScopeStore scopes;
+
+	BuiltInRoles(RoleStore roles, PermissionRegistry registry, PlatformTransactionManager transactionManager,
+			ScopeStore scopes) {
+		this.scopes = scopes;
 		this.roles = roles;
 		this.registry = registry;
 		this.transactions = new TransactionTemplate(transactionManager);
@@ -100,6 +104,7 @@ class BuiltInRoles implements ApplicationRunner {
 	}
 
 	private void ensure() {
+		this.scopes.ensureRoot();
 		this.roles.ensureBuiltInRoles(this.registry.administratorGrants(), this.registry.userRoleGrants());
 	}
 

@@ -26,6 +26,12 @@ public class AccessPermissions implements PermissionProvider {
 	/** Remove roles whose retention period has passed. Only the retention job does it. */
 	public static final String PURGE_ROLES = "access.roles.purge";
 
+	/** See the scope nodes of the organization and who holds a role at them. */
+	public static final String VIEW_SCOPES = "access.scopes.view";
+
+	/** Create, rename, move and delete scope nodes, and cut them off from above, below a node where it is held. */
+	public static final String MANAGE_SCOPES = "access.scopes.manage";
+
 	@Override
 	public List<Permission> permissions() {
 		return List.of(
@@ -37,7 +43,12 @@ public class AccessPermissions implements PermissionProvider {
 					.keepForAdministrators(),
 				Permission.onCollection(PURGE_ROLES, "Permanently remove roles whose retention period has passed")
 					.asSensitive()
-					.forSystemOnly());
+					.forSystemOnly(),
+				Permission.onCollection(VIEW_SCOPES, "View the departments and other places roles can apply to")
+					.keepForAdministrators(),
+				Permission.onCollection(MANAGE_SCOPES, "Create, change and delete those places")
+					.asSensitive()
+					.keepForAdministrators());
 	}
 
 }

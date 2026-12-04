@@ -22,6 +22,11 @@ public interface PermissionSource {
 		return List.of();
 	}
 
+	/** Whether the node exists in the tenant and has not been deleted: nothing new is put into a deleted one. */
+	default boolean isLive(UUID tenantId, UUID node) {
+		return true;
+	}
+
 	/** Whether any node of the tenant does not inherit from above. */
 	default boolean hasSealedNodes(UUID tenantId) {
 		return false;

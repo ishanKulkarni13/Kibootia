@@ -35,7 +35,7 @@ public final class TenantSqlRules {
 
 	/** Tables with a tenant_id column. {@code event_publication} and {@code shedlock} have none. */
 	static final Set<String> TENANT_TABLES = Set.of("role", "role_grant", "role_permission", "role_permission_seed",
-			"role_assignment", "user_profile", "stored_file", "note", "audit_entry", "processed_event");
+			"role_assignment", "scope_node", "scope_node_ancestor", "user_profile", "stored_file", "note", "audit_entry", "processed_event");
 
 	private static final Pattern LITERAL = Pattern.compile("\"\"\"(.*?)\"\"\"|\"((?:[^\"\\\\\\n]|\\\\.)*)\"", Pattern.DOTALL);
 
