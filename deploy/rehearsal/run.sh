@@ -112,17 +112,18 @@ grep -q '^429$' <<< "$codes" || fail "200 requests at once were all accepted"
 echo "ok   $(grep -c '^429$' <<< "$codes") of 200 were refused with 429"
 
 step "Development settings are refused in production"
-# $1 service, $2 a setting with a development value, whose name must appear in the refusal.
+# $1 service, $2 a setting with a development value, $3 the name the service gives that setting in its refusal: the
+# frontend names the environment variable, the backend its property.
 expect_refusal() {
   local output status=0
   output="$(timeout 180 docker compose run --rm --no-deps -T -e "$2" "$1" 2>&1)" || status=$?
   [ "$status" -ne 0 ] || fail "$1 started with $2"
   [ "$status" -ne 124 ] || fail "$1 kept running with $2"
-  grep -qF "${2%%=*}" <<< "$output" || { echo "$output" | tail -n 40; fail "$1 stopped, but did not name ${2%%=*}"; }
+  grep -qF -- "$3" <<< "$output" || { echo "$output" | tail -n 40; fail "$1 stopped, but did not name $3"; }
   echo "ok   $1 refuses ${2}"
 }
-expect_refusal frontend PUBLIC_BASE_URL=http://localhost:3470
-expect_refusal backend KIBOOTIA_SECURITY_ISSUER=http://localhost:8180/realms/kibootia
+expect_refusal frontend PUBLIC_BASE_URL=http://localhost:3470 PUBLIC_BASE_URL
+expect_refusal backend KIBOOTIA_SECURITY_ISSUER=http://localhost:8180/realms/kibootia kibootia.security.issuer
 
 step "Create the first administrator's account"
 export SMOKE_ADMIN_EMAIL="$KIBOOTIA_BOOTSTRAP_ADMIN_EMAIL"
