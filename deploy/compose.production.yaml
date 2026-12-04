@@ -1,0 +1,289 @@
+# The reference production deployment (ADR 0037): one server, Docker Compose, a reverse proxy that obtains TLS
+# certificates, and only ports 80 and 443 open. Read kibootia-docs/operations/deployment/container-deployment.md before
+# using it. Settings come from deploy/.env (copy .env.example); secrets are files made by generate-secrets.mjs.
+#
+#   cd deploy && docker compose -f compose.production.yaml up -d --build --wait
+#
+# Order of a start, each step waiting for the one before: databases, then the one-shot database migration and the one-shot
+# realm configuration, then the applications.
+
+name: kibootia-prod
+
+x-restart: &restart
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+services:
+  # The only service reachable from outside. It has no access to the Docker socket: its routes are a file.
+  proxy:
+    <<: *restart
+    image: traefik:v3.7.20
+    command:
+      - --providers.file.filename=/etc/traefik/dynamic.yaml
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:-}
+      - --certificatesresolvers.le.acme.storage=/data/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      - --accesslog=true
+      - --global.sendanonymoususage=false
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in deploy/.env}
+      AUTH_DOMAIN: ${AUTH_DOMAIN:?Set AUTH_DOMAIN in deploy/.env}
+      CERT_RESOLVER: ${CERT_RESOLVER-le}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik:/etc/traefik:ro
+      - proxy_data:/data
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+  # A managed MySQL is recommended instead (point SPRING_DATASOURCE_URL at it and remove this service).
+  mysql:
+    <<: *restart
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: kibootia
+      MYSQL_USER: kibootia_app
+      MYSQL_PASSWORD_FILE: /run/secrets/MYSQL_PASSWORD
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_ROOT_PASSWORD
+    secrets: [MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # Over TCP, which the server only opens once its first-start initialisation is over.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$(cat /run/secrets/MYSQL_ROOT_PASSWORD)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  keycloak-db:
+    <<: *restart
+    image: postgres:17.11
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD_FILE: /run/secrets/KC_DB_PASSWORD
+    secrets: [KC_DB_PASSWORD]
+    volumes:
+      - keycloak_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  # Production mode (ADR 0045). Browsers reach it as https://AUTH_DOMAIN through the proxy, which passes on only the
+  # realm's pages. The admin console is reachable on this server's loopback address only: open an SSH tunnel to port 8180
+  # and use http://localhost:8180/admin.
+  keycloak:
+    <<: *restart
+    image: quay.io/keycloak/keycloak:26.8.2
+    entrypoint: ["/bin/bash", "-c"]
+    # Keycloak reads no secret files, so the two passwords are put in its environment as it starts.
+    command:
+      - >-
+        KC_DB_PASSWORD="$$(cat /run/secrets/KC_DB_PASSWORD)"
+        KC_BOOTSTRAP_ADMIN_PASSWORD="$$(cat /run/secrets/KEYCLOAK_ADMIN_PASSWORD)"
+        exec /opt/keycloak/bin/kc.sh start
+    environment:
+      KC_DB: postgres
+      # Port 5432 and the database name `keycloak` are Keycloak's defaults.
+      KC_DB_URL_HOST: keycloak-db
+      KC_DB_USERNAME: keycloak
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_HOSTNAME: https://${AUTH_DOMAIN}
+      KC_HOSTNAME_ADMIN: http://localhost:8180
+      # Containers on this network call it as http://keycloak:8080; tokens still carry the public address.
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    secrets: [KC_DB_PASSWORD, KEYCLOAK_ADMIN_PASSWORD]
+    ports:
+      - "127.0.0.1:8180:8080"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"status\": \"UP\"' <&3"
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  # One-shot: applies the realm (shared base plus the production overlay, no demo data) with OpenTofu. Its state holds
+  # secrets in plain text, so the volume must be treated like the secrets directory.
+  keycloak-config:
+    image: ghcr.io/opentofu/opentofu:1.13.9
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        export TF_VAR_keycloak_admin_password="$$(cat /run/secrets/KEYCLOAK_ADMIN_PASSWORD)"
+        TF_VAR_web_client_secret="$$(cat /run/secrets/KEYCLOAK_WEB_CLIENT_SECRET)"
+        TF_VAR_admin_client_secret="$$(cat /run/secrets/KEYCLOAK_ADMIN_CLIENT_SECRET)"
+        TF_VAR_smtp_password="$$(cat /run/secrets/SMTP_PASSWORD)";
+        tofu -chdir=/infra/overlays/production init -input=false &&
+        tofu -chdir=/infra/overlays/production apply -auto-approve -input=false -state=/state/terraform.tfstate
+    environment:
+      TF_DATA_DIR: /state/.terraform
+      TF_VAR_keycloak_url: http://keycloak:8080
+      TF_VAR_public_base_url: https://${APP_DOMAIN}
+      TF_VAR_smtp_host: ${SMTP_HOST:?Set SMTP_HOST in deploy/.env; invitations and verification go by email}
+      TF_VAR_smtp_port: ${SMTP_PORT:-587}
+      TF_VAR_smtp_from: ${SMTP_FROM:?Set SMTP_FROM in deploy/.env}
+      TF_VAR_smtp_username: ${SMTP_USERNAME:-}
+      TF_VAR_smtp_starttls: ${SMTP_STARTTLS:-true}
+      TF_VAR_smtp_ssl: ${SMTP_SSL:-false}
+    secrets: [KEYCLOAK_ADMIN_PASSWORD, KEYCLOAK_WEB_CLIENT_SECRET, KEYCLOAK_ADMIN_CLIENT_SECRET, SMTP_PASSWORD]
+    volumes:
+      - ../infra/keycloak:/infra:ro
+      - tofu_state:/state
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  # A managed S3-compatible store is recommended instead (set KIBOOTIA_FILES_ENDPOINT and remove this service).
+  rustfs:
+    <<: *restart
+    image: rustfs/rustfs:1.0.4
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY_FILE: /run/secrets/KIBOOTIA_FILES_ACCESS_KEY
+      RUSTFS_SECRET_KEY_FILE: /run/secrets/KIBOOTIA_FILES_SECRET_KEY
+      RUSTFS_ADDRESS: ":9000"
+    secrets: [KIBOOTIA_FILES_ACCESS_KEY, KIBOOTIA_FILES_SECRET_KEY]
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:9000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # One-shot: applies the database migrations before any instance of the application starts. A failure stops the start.
+  migrate:
+    build:
+      context: ../backend
+    image: kibootia-backend:production
+    restart: "no"
+    command: ["migrate"]
+    environment:
+      KIBOOTIA_ENVIRONMENT: production
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kibootia
+    secrets: [MYSQL_PASSWORD]
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  backend:
+    <<: *restart
+    build:
+      context: ../backend
+    image: kibootia-backend:production
+    environment:
+      KIBOOTIA_ENVIRONMENT: production
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/kibootia
+      # Migrations run in the `migrate` step only.
+      SPRING_FLYWAY_ENABLED: "false"
+      KIBOOTIA_SECURITY_ISSUER: https://${AUTH_DOMAIN}/realms/kibootia
+      KIBOOTIA_SECURITY_JWK_SET_URI: http://keycloak:8080/realms/kibootia/protocol/openid-connect/certs
+      KIBOOTIA_IDENTITY_KEYCLOAK_BASE_URL: http://keycloak:8080
+      KIBOOTIA_IDENTITY_PUBLIC_BASE_URL: https://${APP_DOMAIN}
+      KIBOOTIA_BOOTSTRAP_ADMIN_EMAIL: ${KIBOOTIA_BOOTSTRAP_ADMIN_EMAIL:-}
+      KIBOOTIA_FILES_ENDPOINT: http://rustfs:9000
+      # No telemetry backend comes with this deployment; see the recipe.
+      KIBOOTIA_OBSERVABILITY_ENABLED: ${KIBOOTIA_OBSERVABILITY_ENABLED:-false}
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "0.1"
+    # Every file in /run/secrets is a setting of the backend, named after the file (ADR 0032).
+    secrets: [MYSQL_PASSWORD, KEYCLOAK_ADMIN_CLIENT_SECRET, KIBOOTIA_FILES_ACCESS_KEY, KIBOOTIA_FILES_SECRET_KEY]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      keycloak-config:
+        condition: service_completed_successfully
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD"
+        - "bash"
+        - "-c"
+        - "exec 3<>/dev/tcp/127.0.0.1/8090 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  frontend:
+    <<: *restart
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    image: kibootia-frontend:production
+    environment:
+      KIBOOTIA_ENVIRONMENT: production
+      PUBLIC_BASE_URL: https://${APP_DOMAIN}
+      KEYCLOAK_ISSUER: https://${AUTH_DOMAIN}/realms/kibootia
+      KEYCLOAK_INTERNAL_ISSUER: http://keycloak:8080/realms/kibootia
+      API_BASE_URL: http://backend:8080
+      SESSION_SECRET_FILE: /run/secrets/SESSION_SECRET
+      KEYCLOAK_WEB_CLIENT_SECRET_FILE: /run/secrets/KEYCLOAK_WEB_CLIENT_SECRET
+      # The proxy in front appends the browser's address.
+      TRUSTED_PROXY_HOPS: "1"
+      KIBOOTIA_OBSERVABILITY_ENABLED: ${KIBOOTIA_OBSERVABILITY_ENABLED:-false}
+    secrets: [SESSION_SECRET, KEYCLOAK_WEB_CLIENT_SECRET]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3470/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+secrets:
+  MYSQL_PASSWORD:
+    file: ${SECRETS_DIR:-./secrets}/MYSQL_PASSWORD
+  MYSQL_ROOT_PASSWORD:
+    file: ${SECRETS_DIR:-./secrets}/MYSQL_ROOT_PASSWORD
+  KC_DB_PASSWORD:
+    file: ${SECRETS_DIR:-./secrets}/KC_DB_PASSWORD
+  KEYCLOAK_ADMIN_PASSWORD:
+    file: ${SECRETS_DIR:-./secrets}/KEYCLOAK_ADMIN_PASSWORD
+  KEYCLOAK_WEB_CLIENT_SECRET:
+    file: ${SECRETS_DIR:-./secrets}/KEYCLOAK_WEB_CLIENT_SECRET
+  KEYCLOAK_ADMIN_CLIENT_SECRET:
+    file: ${SECRETS_DIR:-./secrets}/KEYCLOAK_ADMIN_CLIENT_SECRET
+  SESSION_SECRET:
+    file: ${SECRETS_DIR:-./secrets}/SESSION_SECRET
+  KIBOOTIA_FILES_ACCESS_KEY:
+    file: ${SECRETS_DIR:-./secrets}/KIBOOTIA_FILES_ACCESS_KEY
+  KIBOOTIA_FILES_SECRET_KEY:
+    file: ${SECRETS_DIR:-./secrets}/KIBOOTIA_FILES_SECRET_KEY
+  SMTP_PASSWORD:
+    file: ${SECRETS_DIR:-./secrets}/SMTP_PASSWORD
+
+volumes:
+  proxy_data:
+  mysql_data:
+  keycloak_db_data:
+  tofu_state:
+  rustfs_data:
