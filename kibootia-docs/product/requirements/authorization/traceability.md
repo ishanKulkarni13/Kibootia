@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** this document is the reference for how far each authorization requirement is implemented. First written from commit `4cea34f` on 2026-11-11; the rows touched by milestones 7 and 8 and by the guardrail were revised on 2026-11-25. "Verified" below relies on the CI runs recorded in [implementation status](../../roadmap/implementation-status.md).
 
@@ -21,7 +21,7 @@ Part of the [authorization requirements](README.md). Update a row in the same ch
 
 "Phase" is the milestone of the [authorization roadmap](../../roadmap/authorization-roadmap.md) that delivers it. Evidence names classes and tests under `backend/src`; frontend paths are under `frontend/src`. What each gap would take, with its dependencies and its security and compatibility implications, is in the [gap analysis](gap-analysis.md).
 
-Summary: 5 Full, 21 Partial, 24 None, 1 Future, out of 51.
+Summary: 11 Full, 21 Partial, 18 None, 1 Future, out of 51.
 
 ## Model, principals and decision rules
 
@@ -38,14 +38,14 @@ Summary: 5 Full, 21 Partial, 24 None, 1 Future, out of 51.
 
 | ID | Requirement | Support | Evidence today | Gap | Phase |
 |---|---|---|---|---|---|
-| AUTH-004 | Scoped assignments with validity, suspension, provenance | None | `role_assignment` holds tenant, user, role, `assigned_at`, `assigned_by` only | No scope, start, expiry or suspension. Provenance is who and when only | 9 |
+| AUTH-004 | Scoped assignments with validity, suspension, provenance | Full | An assignment names a user, role and scope node with `valid_from`, `valid_until`, `suspended_at` and who gave it (`AssignmentService`, `ScopesIT`, `ScopedDecisionTest`); switch `kibootia.access.scopes-enabled` | Off by default | 9 |
 | AUTH-005 | Relationship-based authorization | None | | Everything | 10 |
-| AUTH-007 | Hierarchical scopes | None | | Everything | 9 |
-| AUTH-008 | Several simultaneous, contextual roles | Partial | A user holds several roles and their permissions are combined (`StoredPermissionSource`) | Every role applies tenant-wide; none is contextual | 9 |
+| AUTH-007 | Hierarchical scopes | Full | Scope nodes of declared kinds, any depth up to 32, ancestors stored (`ScopeService`, `ScopesIT`); lists filtered in the database (`ScopeConditions`) | The application ships no kind of place | 9 |
+| AUTH-008 | Several simultaneous, contextual roles | Full | A user holds any number of roles, each at its own place (`ScopesIT`) | | 9 |
 | AUTH-009 | Resource-specific and temporary relationships | None | | Everything | 10 |
-| AUTH-016 | Hierarchies and overlapping relationships together | None | | Everything; also awaits confirmation (OQ-50) | 9, 10 |
+| AUTH-016 | Hierarchies and overlapping relationships together | Partial | A hierarchy of places, and records lying in several (`ScopesIT`) | Relationships between people and records (milestone 10) | 9, 10 |
 | AUTH-017 | Optional multi-tenancy | Partial | Every table carries `tenant_id` with Hibernate `@TenantId`; no tenant bound means no rows; cross-tenant denial in `DefaultDecisionPoint`; isolation tests in `AuthorizationIT`, `NotesApiIT` | One default tenant. `TenantResolver` has no implementation; jobs hardcode the default tenant; no tenant administration | 16 |
-| AUTH-024 | Configurable permission inheritance | None | | Everything | 9 |
+| AUTH-024 | Configurable permission inheritance | Full | Inheritance declared per kind of place, off by default; opt-out per action; a place can be cut off from above (`ScopedDecisionTest`) | | 9 |
 | AUTH-025 | Reusable permission bundles | Partial | A role is a bundle of permissions and is audited | No bundle shared between roles; no "who is affected" preview; no developer-protected bundle other than the built-in roles | 15 |
 | AUTH-046 | Ownership-based authorization | Partial | The `relation:owner` reach, built from `ResourceRef.ownedBy` (`DefaultDecisionPoint`, `NotesApiIT`, `GrantsApiIT`; CI run 45384428905) | One fixed meaning of ownership; no creator, assignee or other distinction | 10 |
 | AUTH-047 | Ownership and scope transfer | None | | Everything | 10 |
@@ -62,7 +62,7 @@ Summary: 5 Full, 21 Partial, 24 None, 1 Future, out of 51.
 | AUTH-043 | Workflow revision context | None | | Everything | 11 |
 | AUTH-048 | Bulk operations | None | No bulk operation exists | Everything | 11 |
 | AUTH-049 | Export and print | None | No export feature exists | Everything | 11 |
-| AUTH-051 | Collection-level filtering | Partial | `Authorization.requireFilter` returns an `AccessFilter` (nothing, everything, or related to the caller) and `NoteService.list` turns it into a query condition (`NotesApiIT`) | Three kinds of filter; used by one module; the user list is all-or-403; no scope filter until milestone 9 | 9 |
+| AUTH-051 | Collection-level filtering | Partial | `Authorization.requireFilter` returns an `AccessFilter`; `NoteService.list` turns it into a query condition (`NotesApiIT`), and `ScopeConditions` does the same for records in scope nodes (`ScopesIT`) | The user list is all-or-403; relationship filters come with milestone 10 | 9 |
 
 ## Delegation, time limits, duties and approval
 
@@ -70,11 +70,11 @@ Summary: 5 Full, 21 Partial, 24 None, 1 Future, out of 51.
 |---|---|---|---|---|---|
 | AUTH-012 | Delegation | None | `AuditLog` records the acting user only | Everything | 14 |
 | AUTH-013 | Multi-reviewer and approval primitives | None | | Everything | 14 |
-| AUTH-021 | Time-bound assignments | None | | Everything | 9 |
+| AUTH-021 | Time-bound assignments | Full | `valid_from` and `valid_until` on an assignment, compared with the application clock in UTC at each decision (`ScopedDecisionTest`, `ScopesIT`) | | 9 |
 | AUTH-026 | Separation of duties | None | Only fixed safeguards: nobody disables or deletes their own account (`UserAdministrationIT`) | No configurable static or dynamic rule | 14 |
 | AUTH-041 | Exceptions to separation of duties | None | | Everything | 14 |
 | AUTH-042 | Reviewer eligibility | None | | Everything | 14 |
-| AUTH-045 | Validity versus business deadlines | None | | Follows from AUTH-021 | 9 |
+| AUTH-045 | Validity versus business deadlines | Full | Validity belongs to the assignment and is read at decision time; the application keeps its own deadlines (`ScopedDecisionTest`) | | 9 |
 
 ## Administration, audit and governance
 

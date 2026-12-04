@@ -67,6 +67,7 @@ On 2026-12-02 the owner decided: departments nest to any depth; a place can stop
 - The ancestor rows are derived data. A test rebuilds them from the parent links and compares.
 - **Going back to the application of milestone 8 widens access**, because it would read a role given at a department as one for the organization. Remove such assignments before any downgrade ([recipe](../recipes/enable-scoped-assignments.md)).
 - Not covered, and left to later milestones:
+  - Whoever may manage places changes who reaches which records by moving them, within the places they manage. `access.scopes.manage` is for people trusted with that.
   - Someone who holds assignment for a period can give a role with no end. Bounding what is passed on is delegation ([milestone 14](../product/roadmap/milestone-14-delegation-and-duties.md)).
   - An administrator of a part cannot list users, because user administration is for the organization. They work from a user's ID.
   - `/api/v1/me` and the screens' show-and-hide reflect roles for the whole organization only. The API decides.
