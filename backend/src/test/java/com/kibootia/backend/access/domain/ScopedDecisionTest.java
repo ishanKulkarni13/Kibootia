@@ -53,14 +53,14 @@ class ScopedDecisionTest {
 
 	private static final String CREATE = "papers.papers.create";
 
-	private static final String NOTE_VIEW = "notes.notes.view";
+	private static final String PAD_VIEW = "pads.pads.view";
 
 	private static final PermissionRegistry REGISTRY = new PermissionRegistry(
 			List.of(Permission.onRecord(VIEW, PAPER, "View"),
 					Permission.onRecord(SIGN, PAPER, "Sign").notInheritedDownScopes(),
-					Permission.onCollection(CREATE, "Create"), Permission.onRecord(NOTE_VIEW, "notes.note", "View notes")),
+					Permission.onCollection(CREATE, "Create"), Permission.onRecord(PAD_VIEW, "pads.pad", "View pads")),
 			List.of(ResourceType.of(PAPER, "A paper", ResourceRef.OWNER).inScopes(),
-					ResourceType.of("notes.note", "A note", ResourceRef.OWNER)),
+					ResourceType.of("pads.pad", "A pad, which lies in no place", ResourceRef.OWNER)),
 			List.of(ScopeType.of("org.faculty", "Faculty").inheriting(),
 					ScopeType.of("org.department", "Department").under("org.faculty", "org.department").inheriting(),
 					ScopeType.of("org.project", "Project").under(ScopeType.ROOT, "org.project")));
@@ -183,12 +183,12 @@ class ScopedDecisionTest {
 	@DisplayName("only roles for the whole organization count without a record or for a type that has no places")
 	void unscopedQuestions() {
 		holdsAt(FACULTY, Grant.allow(CREATE, Reach.ALL));
-		holdsAt(FACULTY, Grant.allow(NOTE_VIEW, Reach.ALL));
+		holdsAt(FACULTY, Grant.allow(PAD_VIEW, Reach.ALL));
 
 		assertThat(this.point.decide(alice(), CREATE, null).reason()).isEqualTo(Reason.NO_GRANT);
-		ResourceRef note = ResourceRef.of("notes.note", UUID.randomUUID(), TENANT).inScopes(List.of(FACULTY));
-		assertThat(this.point.decide(alice(), NOTE_VIEW, note).reason()).isEqualTo(Reason.NO_GRANT);
-		assertThat(this.point.filter(alice(), NOTE_VIEW)).isEqualTo(AccessFilter.NOTHING);
+		ResourceRef pad = ResourceRef.of("pads.pad", UUID.randomUUID(), TENANT).inScopes(List.of(FACULTY));
+		assertThat(this.point.decide(alice(), PAD_VIEW, pad).reason()).isEqualTo(Reason.NO_GRANT);
+		assertThat(this.point.filter(alice(), PAD_VIEW)).isEqualTo(AccessFilter.NOTHING);
 	}
 
 	@Test
