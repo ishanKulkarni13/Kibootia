@@ -160,6 +160,17 @@ class MigrationUpgradeIT {
 			assertThat(count(connection, "select count(*) from role_permission")).as("permissions of the role that exists").isEqualTo(1);
 			assertThat(count(connection, "select count(*) from role_assignment")).as("assignments of the role that exists").isEqualTo(1);
 			assertThat(count(connection, "select count(*) from role")).isEqualTo(1);
+			// Milestone 9 (ADR 0073): every assignment that existed is for the whole organization, with no limits, so
+			// nobody's access changes; the organization has its root place.
+			assertThat(count(connection, """
+					select count(*) from role_assignment where scope_node_id = tenant_id and id is not null
+					  and valid_from is null and valid_until is null and suspended_at is null
+					""")).as("the assignment, unchanged in meaning").isEqualTo(1);
+			assertThat(count(connection, """
+					select count(*) from scope_node n join scope_node_ancestor a on a.tenant_id = n.tenant_id
+					  and a.descendant = n.id and a.ancestor = n.id and a.depth = 0
+					where n.id = n.tenant_id and n.parent_id is null
+					""")).as("one root place for the organization").isEqualTo(1);
 			assertThat(count(connection, "select char_length(serialized_event) from event_publication")).as("the long event is intact")
 				.isEqualTo(longPayload.length());
 			assertThat(count(connection, """

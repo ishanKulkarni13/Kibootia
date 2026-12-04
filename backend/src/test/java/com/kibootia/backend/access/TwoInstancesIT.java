@@ -10,9 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.kibootia.backend.AdminApiTest;
 import com.kibootia.backend.BackendApplication;
+import com.kibootia.backend.access.application.Assignment;
+import com.kibootia.backend.access.application.AssignmentStore;
+import com.kibootia.backend.access.application.ScopeStore;
 import com.kibootia.backend.access.domain.PermissionSource;
 import com.kibootia.backend.platform.authorization.Principal;
 import com.kibootia.backend.platform.tenancy.TenantContext;
@@ -30,6 +34,15 @@ class TwoInstancesIT extends AdminApiTest {
 	@Autowired
 	DataSource dataSource;
 
+	@Autowired
+	ScopeStore scopes;
+
+	@Autowired
+	AssignmentStore assignments;
+
+	@Autowired
+	TransactionTemplate transaction;
+
 	@Test
 	@DisplayName("a role granted or taken away through one instance applies at once on another")
 	void aRoleChangeAppliesOnAnotherRunningInstance() throws Exception {
@@ -41,7 +54,7 @@ class TwoInstancesIT extends AdminApiTest {
 			.web(WebApplicationType.NONE)
 			.run("--spring.datasource.url=" + pool.getJdbcUrl(), "--spring.datasource.username=" + pool.getUsername(),
 					"--spring.datasource.password=" + pool.getPassword(), "--kibootia.jobs.enabled=false",
-					"--spring.main.banner-mode=off")) {
+					"--spring.main.banner-mode=off", "--kibootia.access.scopes-enabled=true")) {
 			PermissionSource other = second.getBean(PermissionSource.class);
 			Principal.User alice = new Principal.User(ALICE, TenantContext.DEFAULT_TENANT, true);
 			assertThat(actions(other.grantsOf(alice))).doesNotContain("access.roles.view");
@@ -52,6 +65,18 @@ class TwoInstancesIT extends AdminApiTest {
 
 			setRoles(ALICE, builtInRoleId("USER"));
 			assertThat(actions(other.grantsOf(alice))).as("taken away").doesNotContain("access.roles.view");
+
+			// A role at a place, given and removed (ADR 0073).
+			Assignment atPlace = TenantContext.callAs(TenantContext.DEFAULT_TENANT, () -> this.transaction.execute((status) -> {
+				this.scopes.ensureRoot();
+				UUID place = this.scopes.insert("example.place", TenantContext.DEFAULT_TENANT, "Physics", true, ADMIN).id();
+				return this.assignments.insert(ALICE, UUID.fromString(viewers), place, null, null, ADMIN);
+			}));
+			assertThat(other.grantsOf(alice)).as("given at a place")
+				.anySatisfy((held) -> assertThat(held.node()).isEqualTo(atPlace.node()));
+			TenantContext.runAs(TenantContext.DEFAULT_TENANT,
+					() -> this.transaction.executeWithoutResult((status) -> this.assignments.delete(atPlace.id())));
+			assertThat(actions(other.grantsOf(alice))).as("removed from the place").doesNotContain("access.roles.view");
 
 			// An administrator's role, and a disabled user, are seen as quickly.
 			makeAdminThroughApi(ALICE);
