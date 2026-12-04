@@ -12,6 +12,8 @@ Live list of unresolved decisions, deviations observed in the repository and che
 
 Resolved on 2026-10-28 and removed: OQ-02, OQ-03, OQ-04, OQ-06, OQ-20, OQ-22, OQ-23, OQ-25, OQ-27, OQ-28, OQ-29, OQ-31 (versions aside) and OQ-34; see ADRs [0023](0023-template-fork-adoption-model.md) to [0038](0038-frontend-stack.md).
 
+Resolved on 2026-12-04 and removed, on the owner's delegation of 2026-12-02: OQ-42 (OTLP log export is not adopted: the Logback appender it needs is still an alpha release, 2.34.0-alpha on that day; console JSON logs stay, and the platform that runs the containers collects them; [observability baseline](../operations/monitoring/observability-baseline.md)).
+
 Resolved on 2026-12-02 and removed: OQ-92 (removing is checked like assigning, and only an administrator acts on an administrator; decided by the owner that day, [0071](0071-protecting-administrators.md)).
 
 Resolved on 2026-11-25 and removed, on the owner's delegation of that day (OQ-48: Kibootia is licensed under Apache-2.0, [0068](0068-apache-2-0-licence.md); OQ-90: the application stays on MySQL and the evaluation is run before milestone 16, [0069](0069-stay-on-mysql-until-multi-tenancy.md); the owner asked that nothing wait on them; each follows the reviewer's recommendation): OQ-81, OQ-82 and OQ-83 (ADRs [0053](0053-adopt-authorization-requirements.md), [0054](0054-authorization-domain-model.md) and [0055](0055-authorization-decision-contract.md) are accepted; 0053 supersedes [0009](0009-role-based-authorization-first.md)); OQ-85 and OQ-89 (the order is 5.1, then 6, then 9: milestones 7 and 8 are built, and the first release tag should carry the new contract and stored model); OQ-88 ("SDK" in AUTH-037 means the in-repository Java contract and the OpenAPI-described administration API); OQ-67 (answered by [0064](0064-milestone-7-implementation-decisions.md): principal, action, resource reference, outcome, reason code and trace ID, no attribute values); OQ-44, OQ-45 and OQ-46 (the checks passed in CI: runs 42959703043, 42589726681 and 42589726681).
@@ -34,7 +36,6 @@ Each check runs in the milestone that first needs it. A failed check leads to th
 
 | ID | Check | Milestone | Fallback | Decision it gates |
 |---|---|---|---|---|
-| OQ-42 | OTLP log export wiring in the chosen Spring Boot version. Finding (2026-11-09, Boot 4.1.1): the `management.opentelemetry.logging.*` properties exist, but the exporter needs OpenTelemetry's Logback appender (`opentelemetry-logback-appender-1.0`, alpha-versioned), which `spring-boot-starter-opentelemetry` does not include. Not wired in milestone 1; Next.js logs also go to the console only. Traces and metrics are exported | 1 | Console JSON logs only until wired (in use) | [ADR 0030](0030-otlp-telemetry-and-local-lgtm.md) |
 | OQ-47 | OpenTofu's native state locking works on the production S3 service recommended in the reference deployment | 6 | Root-only state file on the server | [ADR 0045](0045-keycloak-operations.md) |
 
 ## Undecided
