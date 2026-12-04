@@ -12,6 +12,10 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 
 import com.kibootia.backend.platform.errors.ApiException;
 import com.kibootia.backend.platform.ratelimit.RateLimitProperties.Limit;
@@ -113,6 +117,32 @@ class RateLimiterTest {
 		RateLimiter limiter = limiter(Map.of());
 		assertThatThrownBy(() -> limiter.acquire(new RateLimitCategory("undeclared", 1, Duration.ofHours(1)), ALICE))
 			.isInstanceOf(IllegalStateException.class);
+	}
+
+	@Test
+	@DisplayName("a limit set by an environment variable applies, although the variable cannot carry the dash")
+	void environmentVariablesWork() {
+		StandardEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources()
+			.replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+					new SystemEnvironmentPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+							Map.of("KIBOOTIA_RATELIMIT_LIMITS_ADMINACTIONS_CAPACITY", "7")));
+		ConfigurationPropertySources.attach(environment);
+
+		RateLimitProperties properties = Binder.get(environment)
+			.bind("kibootia.rate-limit", RateLimitProperties.class)
+			.get();
+
+		assertThat(properties.effective(DECLARED.categories()).get(ADMIN_ACTIONS).capacity()).isEqualTo(7);
+	}
+
+	@Test
+	@DisplayName("one limit set under two spellings is refused, so neither silently wins")
+	void twoSpellingsAreRefused() {
+		assertThatThrownBy(() -> limiter(Map.of("admin-actions", new Limit(1, Duration.ofHours(1)), "adminactions",
+				new Limit(2, Duration.ofHours(1)))))
+			.isInstanceOf(IllegalStateException.class)
+			.hasMessageContaining("admin-actions");
 	}
 
 	@Test

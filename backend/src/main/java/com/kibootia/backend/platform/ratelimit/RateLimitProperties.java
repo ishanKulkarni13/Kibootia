@@ -3,6 +3,7 @@ package com.kibootia.backend.platform.ratelimit;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -32,20 +33,26 @@ public record RateLimitProperties(Map<String, Limit> limits) {
 	Map<RateLimitCategory, Limit> effective(Collection<RateLimitCategory> declared) {
 		Map<String, RateLimitCategory> byName = new LinkedHashMap<>();
 		for (RateLimitCategory category : declared) {
-			RateLimitCategory other = byName.putIfAbsent(category.name(), category);
+			RateLimitCategory other = byName.putIfAbsent(comparable(category.name()), category);
 			if (other != null && !other.equals(category)) {
 				throw new IllegalStateException("The rate limit " + category.name() + " is declared twice");
 			}
 		}
-		for (String name : this.limits.keySet()) {
+		Map<String, Limit> overrides = new LinkedHashMap<>();
+		for (Map.Entry<String, Limit> entry : this.limits.entrySet()) {
+			String name = comparable(entry.getKey());
 			if (!byName.containsKey(name)) {
-				throw new IllegalStateException("kibootia.rate-limit.limits." + name + " names no rate limit; there are "
-						+ byName.keySet());
+				throw new IllegalStateException("kibootia.rate-limit.limits." + entry.getKey()
+						+ " names no rate limit; there are " + byName.values().stream().map(RateLimitCategory::name).toList());
+			}
+			if (overrides.put(name, entry.getValue()) != null) {
+				throw new IllegalStateException(
+						"The rate limit " + byName.get(name).name() + " is set twice, under two spellings");
 			}
 		}
 		Map<RateLimitCategory, Limit> result = new LinkedHashMap<>();
 		for (RateLimitCategory category : byName.values()) {
-			Limit override = this.limits.get(category.name());
+			Limit override = overrides.get(comparable(category.name()));
 			int capacity = (override != null && override.capacity() != null) ? override.capacity()
 					: category.defaultCapacity();
 			Duration period = (override != null && override.period() != null) ? override.period()
@@ -57,6 +64,14 @@ public record RateLimitProperties(Map<String, Limit> limits) {
 			result.put(category, new Limit(capacity, period));
 		}
 		return result;
+	}
+
+	/**
+	 * An environment variable cannot carry the dash of {@code admin-actions}: it arrives as {@code adminactions}, so names
+	 * are compared without dashes, underscores or case.
+	 */
+	private static String comparable(String name) {
+		return name.replace("-", "").replace("_", "").toLowerCase(Locale.ROOT);
 	}
 
 }
