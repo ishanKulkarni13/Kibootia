@@ -10,8 +10,10 @@ import java.util.Set;
  *
  * @param name {@code <module>.<resource>}, for example {@code notes.note}
  * @param relations the relations a record of this type can carry, for example {@code owner}
+ * @param scoped whether a record of this type can lie in scope nodes (ADR 0073), so that a role given at a node reaches
+ *        it; its module stores which nodes
  */
-public record ResourceType(String name, String description, Set<String> relations) {
+public record ResourceType(String name, String description, Set<String> relations, boolean scoped) {
 
 	public ResourceType {
 		Objects.requireNonNull(name, "name");
@@ -20,7 +22,12 @@ public record ResourceType(String name, String description, Set<String> relation
 	}
 
 	public static ResourceType of(String name, String description, String... relations) {
-		return new ResourceType(name, description, Set.of(relations));
+		return new ResourceType(name, description, Set.of(relations), false);
+	}
+
+	/** The same type, whose records can lie in scope nodes. */
+	public ResourceType inScopes() {
+		return new ResourceType(this.name, this.description, this.relations, true);
 	}
 
 }

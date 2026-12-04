@@ -1,5 +1,6 @@
 package com.kibootia.backend.platform.authorization;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -17,8 +18,10 @@ import java.util.UUID;
  *
  * @param type the resource type, {@code <module>.<resource>}, for example {@code notes.note}
  * @param relations for each relation name, the principals that have it; never null
+ * @param scopes the scope nodes the record lies in directly, possibly several; empty for a record that belongs to the
+ *        organization as a whole (ADR 0073). Never null
  */
-public record ResourceRef(String type, UUID id, UUID tenantId, Map<String, Set<UUID>> relations) {
+public record ResourceRef(String type, UUID id, UUID tenantId, Map<String, Set<UUID>> relations, Set<UUID> scopes) {
 
 	/** The relation every owned record declares (ADR 0054, rule 4). */
 	public static final String OWNER = "owner";
@@ -32,6 +35,11 @@ public record ResourceRef(String type, UUID id, UUID tenantId, Map<String, Set<U
 			relations.forEach((name, subjects) -> copy.put(name, Set.copyOf(subjects)));
 		}
 		relations = Collections.unmodifiableMap(copy);
+		scopes = (scopes == null) ? Set.of() : Set.copyOf(scopes);
+	}
+
+	public ResourceRef(String type, UUID id, UUID tenantId, Map<String, Set<UUID>> relations) {
+		this(type, id, tenantId, relations, Set.of());
 	}
 
 	public static ResourceRef of(String type, UUID id, UUID tenantId) {
@@ -47,7 +55,14 @@ public record ResourceRef(String type, UUID id, UUID tenantId, Map<String, Set<U
 		Set<UUID> subjects = new LinkedHashSet<>(next.getOrDefault(relation, Set.of()));
 		subjects.add(subject);
 		next.put(relation, subjects);
-		return new ResourceRef(this.type, this.id, this.tenantId, next);
+		return new ResourceRef(this.type, this.id, this.tenantId, next, this.scopes);
+	}
+
+	/** The same reference, lying also in these scope nodes. */
+	public ResourceRef inScopes(Collection<UUID> nodes) {
+		Set<UUID> next = new LinkedHashSet<>(this.scopes);
+		next.addAll(nodes);
+		return new ResourceRef(this.type, this.id, this.tenantId, this.relations, next);
 	}
 
 	/** The same reference with the record's owner. */

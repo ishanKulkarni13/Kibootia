@@ -16,4 +16,9 @@ public interface PermissionProvider {
 		return List.of();
 	}
 
+	/** The kinds of scope node the module introduces, for example a department. */
+	default List<ScopeType> scopeTypes() {
+		return List.of();
+	}
+
 }

@@ -14,6 +14,7 @@ import com.kibootia.backend.platform.authorization.PolicyDecisionPoint;
 import com.kibootia.backend.platform.authorization.RequiresPermission;
 import com.kibootia.backend.platform.authorization.ResourceRule;
 import com.kibootia.backend.platform.authorization.ResourceType;
+import com.kibootia.backend.platform.authorization.ScopeType;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -37,11 +38,13 @@ class AccessConfiguration {
 	PermissionRegistry permissionRegistry(ObjectProvider<PermissionProvider> providers) {
 		List<Permission> declared = new ArrayList<>();
 		List<ResourceType> types = new ArrayList<>();
+		List<ScopeType> scopeTypes = new ArrayList<>();
 		providers.orderedStream().forEach((provider) -> {
 			declared.addAll(provider.permissions());
 			types.addAll(provider.resourceTypes());
+			scopeTypes.addAll(provider.scopeTypes());
 		});
-		return new PermissionRegistry(declared, types);
+		return new PermissionRegistry(declared, types, scopeTypes);
 	}
 
 	@Bean

@@ -22,11 +22,14 @@ import java.util.Objects;
  * @param systemOnly whether only the system may do it: the purge that a job runs, for example. Such an action is declared
  * so that the code can check it like any other, but it is not offered in the role editor, no role can hold it, and not even
  * the administrator role does; the system is allowed everything (ADR 0067)
+ * @param inheritedDownScopes whether a role given at a scope node reaches this action on records further down, where the
+ * node's type inherits (ADR 0073); false switches it off for this action
  * @param keptByAdministrators whether a deny grant can never take it away from an administrator: the actions needed to
  * repair who may do what, so that deny grants cannot lock every administrator out (ADR 0071)
  */
 public record Permission(String name, String description, String resourceType, Reach userRoleReach,
-		boolean allowedBeforeVerification, boolean sensitive, boolean systemOnly, boolean keptByAdministrators) {
+		boolean allowedBeforeVerification, boolean sensitive, boolean systemOnly, boolean keptByAdministrators,
+		boolean inheritedDownScopes) {
 
 	public Permission {
 		Objects.requireNonNull(name, "name");
@@ -42,13 +45,13 @@ public record Permission(String name, String description, String resourceType, R
 
 	/** An action decided without a record. Granted through roles until {@link #forEveryUser} says otherwise. */
 	public static Permission onCollection(String name, String description) {
-		return new Permission(name, description, null, null, false, false, false, false);
+		return new Permission(name, description, null, null, false, false, false, false, true);
 	}
 
 	/** An action on one record of the type. Granted through roles until {@link #forEveryUser} says otherwise. */
 	public static Permission onRecord(String name, String resourceType, String description) {
 		return new Permission(name, description, Objects.requireNonNull(resourceType, "resourceType"), null, false, false,
-				false, false);
+				false, false, true);
 	}
 
 	/** The built-in {@code user} role is offered the action for every record (or for the collection). */
@@ -59,13 +62,14 @@ public record Permission(String name, String description, String resourceType, R
 	/** The built-in {@code user} role is offered the action with this reach, for example {@link Reach#owner()}. */
 	public Permission forEveryUser(Reach reach) {
 		return new Permission(this.name, this.description, this.resourceType, Objects.requireNonNull(reach, "reach"),
-				this.allowedBeforeVerification, this.sensitive, this.systemOnly, this.keptByAdministrators);
+				this.allowedBeforeVerification, this.sensitive, this.systemOnly, this.keptByAdministrators,
+				this.inheritedDownScopes);
 	}
 
 	/** The same action, usable by a caller who has not verified their email address yet. */
 	public Permission beforeVerification() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach, true, this.sensitive,
-				this.systemOnly, this.keptByAdministrators);
+				this.systemOnly, this.keptByAdministrators, this.inheritedDownScopes);
 	}
 
 	/**
@@ -74,7 +78,7 @@ public record Permission(String name, String description, String resourceType, R
 	 */
 	public Permission asSensitive() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
-				this.allowedBeforeVerification, true, this.systemOnly, this.keptByAdministrators);
+				this.allowedBeforeVerification, true, this.systemOnly, this.keptByAdministrators, this.inheritedDownScopes);
 	}
 
 	/**
@@ -83,7 +87,7 @@ public record Permission(String name, String description, String resourceType, R
 	 */
 	public Permission forSystemOnly() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
-				this.allowedBeforeVerification, this.sensitive, true, this.keptByAdministrators);
+				this.allowedBeforeVerification, this.sensitive, true, this.keptByAdministrators, this.inheritedDownScopes);
 	}
 
 	/**
@@ -92,7 +96,16 @@ public record Permission(String name, String description, String resourceType, R
 	 */
 	public Permission keepForAdministrators() {
 		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
-				this.allowedBeforeVerification, this.sensitive, this.systemOnly, true);
+				this.allowedBeforeVerification, this.sensitive, this.systemOnly, true, this.inheritedDownScopes);
+	}
+
+	/**
+	 * The same action, never reached from a node above: a role gives it only on records lying directly in the node it
+	 * was given at (or in the whole organization).
+	 */
+	public Permission notInheritedDownScopes() {
+		return new Permission(this.name, this.description, this.resourceType, this.userRoleReach,
+				this.allowedBeforeVerification, this.sensitive, this.systemOnly, this.keptByAdministrators, false);
 	}
 
 	/** Whether a role can be given the action. False for an action only the system performs. */
