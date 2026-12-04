@@ -195,6 +195,18 @@ public final class DefaultDecisionPoint implements PolicyDecisionPoint {
 		return narrowed(principal, action, null).orElseGet(() -> granted(reaching.get()));
 	}
 
+	/**
+	 * Whether this one grant has a say at the node, allowing or denying, by the same rules the decisions follow. For
+	 * explaining a decision, never for making one: it looks at one grant alone.
+	 */
+	public boolean appliesAt(UUID tenantId, HeldGrant held, String action, UUID node) {
+		Placement placement = placement(tenantId, Set.of(node));
+		if (!held.grant().allows()) {
+			return held.isForTheOrganization() || placement.under(held.node());
+		}
+		return reaches(held, action, placement);
+	}
+
 	@Override
 	public AccessFilter filter(Principal principal, String action) {
 		requireRegistered(action);
