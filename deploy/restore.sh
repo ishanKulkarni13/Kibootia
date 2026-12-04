@@ -13,7 +13,8 @@ for file in mysql.sql keycloak.sql rustfs_data.tar.gz tofu_state.tar.gz; do
   test -s "$in/$file" || { echo "Missing $in/$file" >&2; exit 1; }
 done
 
-compose() { docker compose -f compose.production.yaml "$@"; }
+export COMPOSE_FILE="${COMPOSE_FILE:-compose.production.yaml}"
+compose() { docker compose "$@"; }
 
 compose up -d --wait mysql keycloak-db
 tables="$(compose exec -T mysql sh -c \
