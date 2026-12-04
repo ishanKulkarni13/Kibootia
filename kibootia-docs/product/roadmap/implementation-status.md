@@ -245,6 +245,17 @@ The Level column was added on 2026-11-09.
 | Integration recipes (Vault Agent, SeaweedFS, malware scanning, RabbitMQ, telemetry backend, server-side sessions) | ADR 0072 | documented, not verified |
 | Release signing, published images | | not done |
 
+## Capabilities of milestone 9, scoped assignments
+
+Switch `kibootia.access.scopes-enabled`, off by default. The application declares no kind of place; the tests declare their own.
+
+| Capability | Decision | Level |
+|---|---|---|
+| Scope nodes with any depth up to 32, assignments with start, end and suspension, rules for who may change them | [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md) | built (`ScopesIT`, `ScopedDecisionTest`; `ScopesIT` observed locally on 2026-12-04) |
+| Lists filtered by place inside the database (`ScopeConditions`) | ADR 0073 | built (`ScopesIT`) |
+| Switched off, a second organization, two instances, and the upgrade leaving access unchanged | ADR 0073 | built (`ScopesSwitchedOffIT`, `TwoInstancesIT`, `MigrationUpgradeIT`) |
+| Why a user may or may not do something at a place; screens for places and assignments | ADR 0073 | screens: observed locally (unit tests); not yet tried in a browser |
+
 
 ## Findings of the audit of 2026-11-30
 

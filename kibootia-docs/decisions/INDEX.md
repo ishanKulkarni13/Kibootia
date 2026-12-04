@@ -86,6 +86,7 @@ Accepted does not mean implemented: see [implementation status](../product/roadm
 | 0070 | Dated audit folders | platform | accepted | 2026-11-30 | [0070](0070-dated-audit-folders.md) |
 | 0071 | Protecting administrators; taking away is checked like giving | platform | accepted | 2026-12-02 | [0071](0071-protecting-administrators.md) |
 | 0072 | Milestone 6 implementation decisions | platform | accepted | 2026-12-04 | [0072](0072-milestone-6-implementation-decisions.md) |
+| 0073 | Scope nodes and scoped assignments | platform | accepted | 2026-12-04 | [0073](0073-scope-nodes-and-scoped-assignments.md) |
 | 0074 | Stay on MySQL after evaluating PostgreSQL | platform | accepted | 2026-12-04 | [0074](0074-stay-on-mysql-after-evaluating-postgresql.md) |
 
 Module-scoped ADRs will be listed here too once modules exist.

@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-11
+- **Last updated:** 2026-12-04
 
 > **Implementation:** planned. Nothing in this document exists in the repository today. Per-requirement status: [traceability](traceability.md).
 
@@ -34,7 +34,7 @@ An expired assignment no longer authorizes access, even while its record remains
 
 ### AUTH-045 Authorization validity versus business deadlines
 
-**Status:** Proposed
+**Status:** Approved (on the owner's delegation of 2026-12-02)
 
 The system distinguishes authorization validity from business deadlines.
 

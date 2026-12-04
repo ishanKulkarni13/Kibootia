@@ -4,7 +4,7 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
 > **Implementation:** not applicable (summary). Per-requirement implementation status: [traceability](traceability.md).
 
@@ -16,7 +16,7 @@ Kibootia gives applications one authorization foundation: applications declare t
 
 ## Status at a glance
 
-40 Approved, 9 Proposed, 1 Open, 1 Deferred. The meaning of each status is in the [README](README.md#requirement-status). Of the 51, 5 are fully met by today's code, 21 partly, 24 not at all and 1 is for the future ([traceability](traceability.md)).
+41 Approved, 8 Proposed, 1 Open, 1 Deferred. The meaning of each status is in the [README](README.md#requirement-status). Of the 51, 11 are fully met by today's code, 21 partly, 18 not at all and 1 is for the future ([traceability](traceability.md)).
 
 ## Every requirement
 
@@ -68,7 +68,7 @@ Kibootia gives applications one authorization foundation: applications declare t
 | [AUTH-042](delegation-duties-and-approval.md#auth-042-reviewer-eligibility-and-optional-or-required-status) | Reviewer eligibility and optional or required status | Proposed | 14 |
 | [AUTH-043](conditions-and-resource-access.md#auth-043-application-provided-workflow-revision-context) | Application-provided workflow revision context | Proposed | 11 |
 | [AUTH-044](administration-audit-and-governance.md#auth-044-independent-authorization-of-audit-history-visibility) | Independent authorization of audit-history visibility | Proposed | 10 |
-| [AUTH-045](delegation-duties-and-approval.md#auth-045-authorization-validity-versus-business-deadlines) | Authorization validity versus business deadlines | Proposed | 9 |
+| [AUTH-045](delegation-duties-and-approval.md#auth-045-authorization-validity-versus-business-deadlines) | Authorization validity versus business deadlines | Approved | 9 |
 | [AUTH-046](assignments-relationships-and-scopes.md#auth-046-resource-ownership-based-authorization) | Resource ownership-based authorization | Proposed | 10 |
 | [AUTH-047](assignments-relationships-and-scopes.md#auth-047-resource-ownership-and-scope-transfer) | Resource ownership and scope transfer | Proposed | 10 |
 | [AUTH-048](conditions-and-resource-access.md#auth-048-bulk-operation-authorization) | Bulk operation authorization | Proposed | 11 |

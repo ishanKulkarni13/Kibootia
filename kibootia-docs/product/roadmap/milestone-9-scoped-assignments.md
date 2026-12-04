@@ -4,11 +4,11 @@
 - **Module:** platform
 - **Status:** draft
 - **Owner:** ishanKulkarni13
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-12-04
 
-> **Implementation:** planned. Nothing of this milestone exists.
+> **Implementation:** built, not yet complete. The levels per capability and the CI runs are in [implementation status](implementation-status.md). The storage and implementation decisions are [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md).
 
-A phase of the [authorization roadmap](authorization-roadmap.md). Decision: [ADR 0054](../../decisions/0054-authorization-domain-model.md); an ADR on how scope nodes and their hierarchy are stored and queried is written when the phase starts, using the result of the engine measurement ([ADR 0056](../../decisions/0056-authorization-evaluation-engine.md)).
+A phase of the [authorization roadmap](authorization-roadmap.md). Decisions: [ADR 0054](../../decisions/0054-authorization-domain-model.md) and [ADR 0073](../../decisions/0073-scope-nodes-and-scoped-assignments.md), which uses the result of the [engine measurement](../../architecture/identity/engine-measurement.md).
 
 ## 1. Objective
 
