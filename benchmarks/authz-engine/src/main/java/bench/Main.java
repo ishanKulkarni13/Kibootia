@@ -70,20 +70,20 @@ public final class Main {
 		}
 		finally {
 			Files.writeString(Path.of(OPTIONS.getOrDefault("report", "report.md")), REPORT);
-			for (int i = STARTED.size() - 1; i >= 0; i--) {
-				STARTED.get(i).close();
-			}
 		}
 		if (wrong > 0) {
 			System.err.println(wrong + " answers differ from the oracle; see the report.");
-			System.exit(1);
 		}
+		// Not left to the drivers' and the clients' own threads: the containers are removed by Testcontainers when the
+		// process ends.
+		System.exit(wrong > 0 ? 1 : 0);
 	}
 
 	private static String with(String url, String options) {
 		return url + (url.indexOf('?') < 0 ? "?" : "&") + options;
 	}
 
+	/** Holds on to what must live until the end. */
 	private static <T extends AutoCloseable> T keep(T started) {
 		STARTED.add(started);
 		return started;
