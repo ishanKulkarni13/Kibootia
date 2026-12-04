@@ -55,7 +55,7 @@ Built in [milestone 9](../../product/roadmap/milestone-9-scoped-assignments.md);
 - A record may lie in several places. An allow at a place reaches it if one of them is that place, or lies below it and the kind passes roles down; a deny at a place always reaches everything below.
 - A question that names no record, or a record in no place, counts only roles for the whole organization.
 - A place may be cut off from above: roles for every record given higher up stop there. Actions kept for administrators still pass.
-- Roles at places are given and removed by those who may assign roles there or above, and only with what they hold themselves.
+- Roles at places are given and removed by those who may assign roles there or above, and only with what they hold there themselves: a role held higher up that does not reach the place is not enough, except for an administrator of the place.
 - `GET /api/v1/users/{userId}/access` explains which roles give or take away an action at a place.
 
 ## External guardrails

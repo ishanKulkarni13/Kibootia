@@ -51,7 +51,7 @@ Milestone 9 or later. **The application as shipped declares no kind of place**, 
 ## Security
 
 - Roles given before are for the whole organization and stay as they were.
-- A role can be given at a place only by someone who holds all it grants there or above.
+- A role can be given at a place only by someone who holds all it grants there. A role from higher up counts only where it reaches, so not at a cut-off place, unless they administer the place.
 - A role at a place does not count for questions that name no record, or for records that lie in no place.
 - "Does not inherit from above" and deny grants only narrow. Both stay in force when the switch is off.
 - Switching the setting off ignores the roles given at places, so access can only get narrower.
