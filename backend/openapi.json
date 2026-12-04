@@ -687,6 +687,10 @@
           "enabled" : {
             "type" : "boolean"
           },
+          "rootId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "types" : {
             "items" : {
               "$ref" : "#/components/schemas/ScopeTypeResponse"
@@ -694,7 +698,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "enabled", "types" ],
+        "required" : [ "enabled", "rootId", "types" ],
         "type" : "object"
       },
       "ScopeResponse" : {
