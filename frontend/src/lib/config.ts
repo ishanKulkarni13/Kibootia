@@ -2,6 +2,8 @@ import "server-only";
 
 import { readFileSync } from "node:fs";
 
+import { isProductionInstallation, productionFindings } from "./production-guard";
+
 /**
  * Server-side settings of the Next.js server (ADR 0026, ADR 0040, ADR 0063). Read when first used, so a missing required
  * value fails the first request with a clear message instead of failing in the middle of a sign-in.
@@ -130,7 +132,7 @@ export function loadConfig(env: Env = process.env): Config {
   const address = (name: string, development: string): string => stripTrailingSlash(production ? required(env, name, hint) : env[name] || development);
 
   const issuer = address("KEYCLOAK_ISSUER", "http://localhost:8180/realms/kibootia");
-  return {
+  const loaded: Config = {
     publicBaseUrl: address("PUBLIC_BASE_URL", "http://localhost:3470"),
     issuer,
     internalIssuer: stripTrailingSlash(env.KEYCLOAK_INTERNAL_ISSUER || issuer),
@@ -144,6 +146,13 @@ export function loadConfig(env: Env = process.env): Config {
     trustedProxyHops: whole(env, "TRUSTED_PROXY_HOPS", 0, 0),
     cspMode: cspMode(env),
   };
+  if (isProductionInstallation(env)) {
+    const findings = productionFindings(env, loaded);
+    if (findings.length > 0) {
+      throw new Error(`This installation says it is production but is set up like development: ${findings.join("; ")}`);
+    }
+  }
+  return loaded;
 }
 
 let cached: Config | undefined;

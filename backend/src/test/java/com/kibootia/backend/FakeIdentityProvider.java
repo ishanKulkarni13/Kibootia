@@ -129,6 +129,12 @@ public final class FakeIdentityProvider implements IdentityProviderAdmin {
 	}
 
 	@Override
+	public boolean hasAccount(String email) {
+		failIfAsked("hasAccount", new UUID(0, 0));
+		return this.emails.containsKey(email);
+	}
+
+	@Override
 	public void setEnabled(UUID id, boolean enabled) {
 		failIfAsked("setEnabled", id);
 		Account current = this.accounts.getOrDefault(id, new Account(true, true));

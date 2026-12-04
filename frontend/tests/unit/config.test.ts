@@ -178,4 +178,44 @@ describe("proxy limits and the content security policy (ADR 0063)", () => {
       );
     });
   });
+
+  describe("a production installation (ADR 0032)", () => {
+    const installation = {
+      ...production,
+      KIBOOTIA_ENVIRONMENT: "production",
+      SESSION_SECRET: "s".repeat(40),
+      KEYCLOAK_WEB_CLIENT_SECRET: "c".repeat(32),
+    };
+
+    it("starts with its own addresses and generated secrets", () => {
+      expect(() => loadConfig(installation)).not.toThrow();
+    });
+
+    it.each([
+      ["PUBLIC_BASE_URL", "http://kibootia.example"],
+      ["PUBLIC_BASE_URL", "https://localhost:3470"],
+      ["KEYCLOAK_ISSUER", "http://auth.kibootia.example/realms/kibootia"],
+      ["KEYCLOAK_INTERNAL_ISSUER", "http://localhost:8180/realms/kibootia"],
+      ["API_BASE_URL", "http://127.0.0.1:8080"],
+      ["KEYCLOAK_WEB_CLIENT_SECRET", "CHANGE_ME_CHANGE_ME"],
+      ["KEYCLOAK_WEB_CLIENT_SECRET", "short"],
+      ["SESSION_SECRET", "CHANGE_ME".repeat(5)],
+      ["DEMO_USER_PASSWORD", "anything"],
+      ["DEMO_ADMIN_PASSWORD", "anything"],
+    ])("refuses %s=%s and names the setting", (name, value) => {
+      expect(() => loadConfig({ ...installation, [name]: value })).toThrow(new RegExp(name));
+    });
+
+    it("never puts a secret in the message", () => {
+      expect(() => loadConfig({ ...installation, KEYCLOAK_WEB_CLIENT_SECRET: "hunter2" })).not.toThrow(/hunter2/);
+    });
+
+    it("refuses a misspelt environment instead of treating it as development", () => {
+      expect(() => loadConfig({ ...installation, KIBOOTIA_ENVIRONMENT: "prod" })).toThrow(/development or production/);
+    });
+
+    it("does not ask a development installation, even one built for production", () => {
+      expect(() => loadConfig({ ...installation, KIBOOTIA_ENVIRONMENT: "", PUBLIC_BASE_URL: "http://localhost:3470" })).not.toThrow();
+    });
+  });
 });

@@ -24,6 +24,9 @@ public interface IdentityProviderAdmin {
 	/** The account, or empty when the provider does not know it. */
 	Optional<Account> find(UUID id);
 
+	/** Whether an account with exactly this email address exists. */
+	boolean hasAccount(String email);
+
 	/** Disables or enables the account. Disabling also ends the user's sessions. */
 	void setEnabled(UUID id, boolean enabled);
 

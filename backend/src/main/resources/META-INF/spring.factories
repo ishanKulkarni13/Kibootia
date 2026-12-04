@@ -3,8 +3,10 @@ com.kibootia.backend.platform.config.RequiredSettingsEnvironmentPostProcessor
 
 com.kibootia.backend.platform.config.RequiredSettings=\
 com.kibootia.backend.platform.config.DatabaseRequiredSettings,\
+com.kibootia.backend.platform.config.PlatformRequiredSettings,\
 com.kibootia.backend.identity.IdentityRequiredSettings,\
 com.kibootia.backend.files.FilesRequiredSettings
 
 org.springframework.boot.diagnostics.FailureAnalyzer=\
-com.kibootia.backend.platform.config.MissingRequiredSettingFailureAnalyzer
+com.kibootia.backend.platform.config.MissingRequiredSettingFailureAnalyzer,\
+com.kibootia.backend.platform.config.ProductionDefaultsFailureAnalyzer
