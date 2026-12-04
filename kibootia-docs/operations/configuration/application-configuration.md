@@ -17,6 +17,20 @@
 - Local secrets are generated per developer from a safe example environment file, and real values are never committed.
 - Each infrastructure-backed module has an on/off property ([ADR 0024](../../decisions/0024-package-modules-with-infrastructure-toggles.md)).
 
+## Production
+
+`KIBOOTIA_ENVIRONMENT=production`, for both applications, says that this is not a developer's machine; the default is `development`, and any other value stops the application. In production it also refuses to start, naming each setting, when:
+
+| Refused | Settings |
+|---|---|
+| A public address that is not https, or is this machine | The token issuer and the public address of the web application (`PUBLIC_BASE_URL`, `KEYCLOAK_ISSUER`) |
+| An internal address that is this machine | Token keys, Keycloak's Admin API, the object store, the API behind the web server |
+| The local Compose database | `spring.datasource.url` |
+| A secret that is the placeholder of `.env.example` or shorter than 16 characters | Database password, both client secrets, the storage secret key; the session secret placeholder |
+| Demo accounts | `DEMO_USER_PASSWORD` or `DEMO_ADMIN_PASSWORD` set, or the realm holding `demo@kibootia.localhost` or `demo-admin@kibootia.localhost` |
+
+The last check asks Keycloak after startup. If Keycloak cannot be asked, the backend starts and logs an error: check the realm by hand then.
+
 ## Secrets as files
 
 A deployment may mount a secret as a file instead of setting a variable ([ADR 0032](../../decisions/0032-secrets-from-environment-and-files.md)).

@@ -48,6 +48,9 @@ class KeycloakAdminAdapter implements IdentityProviderAdmin {
 
 	private static final Logger log = LoggerFactory.getLogger(KeycloakAdminAdapter.class);
 
+	private static final ParameterizedTypeReference<List<Map<String, Object>>> OBJECTS = new ParameterizedTypeReference<>() {
+	};
+
 	private static final ParameterizedTypeReference<Map<String, Object>> OBJECT = new ParameterizedTypeReference<>() {
 	};
 
@@ -145,6 +148,19 @@ class KeycloakAdminAdapter implements IdentityProviderAdmin {
 		catch (HttpClientErrorException.NotFound ex) {
 			return Optional.empty();
 		}
+	}
+
+	@Override
+	public boolean hasAccount(String email) {
+		List<Map<String, Object>> found = idempotent("find user by email", (bearer) -> this.http.get()
+			.uri((uri) -> uri.path("/admin/realms/{realm}/users")
+				.queryParam("email", "{email}")
+				.queryParam("exact", true)
+				.build(realm(), email))
+			.headers((headers) -> headers.setBearerAuth(bearer))
+			.retrieve()
+			.body(OBJECTS));
+		return found != null && !found.isEmpty();
 	}
 
 	/**
