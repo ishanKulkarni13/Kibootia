@@ -17,6 +17,7 @@ Task-oriented guides for things a fork does on purpose: remove or switch off wha
 | [disable-observability.md](disable-observability.md) | Starts the application with telemetry export off | `module-removal`, row "observability (switched off)" |
 | [enable-deny-grants.md](enable-deny-grants.md) | Lets roles take an action away whatever other roles give | `DenyGrantsIT` in the backend job |
 | [enable-opa-guardrails.md](enable-opa-guardrails.md) | Adds an Open Policy Agent policy that can refuse chosen actions above roles | `OpaGuardrailIT` in the backend job; the policy in the `policy` job |
+| [enable-scoped-assignments.md](enable-scoped-assignments.md) | Gives roles at parts of the organization, for a period | `ScopesIT` and `ScopesSwitchedOffIT` in the backend job |
 | [keycloak-smtp.md](keycloak-smtp.md) | Sends invitations and verification mail through a mail provider | `deploy-smoke`, with a mail catcher; provider sign-in not verified |
 | [vault-agent.md](vault-agent.md) | Renders the secret files from Vault | none: documented, not verified |
 | [seaweedfs.md](seaweedfs.md) | Replaces the object store with SeaweedFS | none: documented, not verified |
